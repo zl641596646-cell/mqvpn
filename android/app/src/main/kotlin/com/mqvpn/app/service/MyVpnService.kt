@@ -33,7 +33,7 @@ class MyVpnService : MqvpnVpnService() {
 
         startForeground(
             NOTIFICATION_ID,
-            buildNotification("Connecting..."),
+            buildNotification("正在连接…"),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
         )
 
@@ -43,7 +43,7 @@ class MyVpnService : MqvpnVpnService() {
 
     override fun onCreateTun(info: TunnelInfo, config: MqvpnConfig): ParcelFileDescriptor {
         val builder = Builder()
-            .setSession("mqvpn")
+            .setSession("牛逼VPN")
             .addAddress(info.assignedIp, info.prefix)
             .setMtu(info.mtu)
 
@@ -60,15 +60,15 @@ class MyVpnService : MqvpnVpnService() {
         config.dnsServers.forEach { builder.addDnsServer(it) }
 
         return builder.establish()
-            ?: throw IllegalStateException("VPN permission denied")
+            ?: throw IllegalStateException("VPN 权限未授予")
     }
 
     override fun onVpnStateChanged(newState: MqvpnState) {
         when (newState) {
             is MqvpnState.Connected ->
-                updateNotification("Connected: ${newState.tunnelInfo.assignedIp}")
+                updateNotification("已连接：${newState.tunnelInfo.assignedIp}")
             is MqvpnState.Reconnecting ->
-                updateNotification("Reconnecting...")
+                updateNotification("正在重新连接…")
             // Both terminal states remove the notification (the app UI shows
             // the error). cancel() too: a notification re-posted via notify()
             // can survive stopForeground (seen on Android 16).
@@ -92,7 +92,7 @@ class MyVpnService : MqvpnVpnService() {
     }
 
     override fun onReconnectScheduled(delaySec: Int) {
-        updateNotification("Reconnecting in ${delaySec}s...")
+        updateNotification("将在 ${delaySec} 秒后重新连接…")
     }
 
     // --- Notifications ---
@@ -128,8 +128,8 @@ class MyVpnService : MqvpnVpnService() {
         internal fun blocksIpv6(config: MqvpnConfig): Boolean =
             config.killSwitch || config.dnsServers.any { ':' in it }
 
-        private const val TAG = "MqvpnService"
-        private const val CHANNEL_ID = "mqvpn_vpn"
+        private const val TAG = "牛逼VPN服务"
+        private const val CHANNEL_ID = "niubi_vpn"
         private const val NOTIFICATION_ID = 1
     }
 }
