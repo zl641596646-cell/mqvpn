@@ -229,7 +229,7 @@ class SettingsViewModel @Inject constructor(
         val beforeAddressText = addressText.value
         val beforeUnsaved = requestedGen != landedGen.value
         if (!update { next }) {
-            _linkPrompt.value = shown.copy(error = "Disconnect first")
+            _linkPrompt.value = shown.copy(error = "请先断开当前 VPN 连接")
             return
         }
         _keyShown.value = false
