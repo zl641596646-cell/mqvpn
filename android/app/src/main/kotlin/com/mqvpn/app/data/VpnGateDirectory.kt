@@ -29,6 +29,15 @@ object VpnGateDirectory {
         "CountryShort", "NumVpnSessions", "Uptime", "OpenVPN_ConfigData_Base64",
     )
 
+    /** Keeps entries with usable directory metrics and ranks lower latency first. */
+    fun rank(relays: List<Relay>): List<Relay> =
+        relays.asSequence()
+            .filter { it.pingMs != Long.MAX_VALUE && it.pingMs >= 0L && it.speedBytesPerSecond > 0L }
+            .sortedWith(compareBy<Relay> { it.pingMs }
+                .thenByDescending { it.speedBytesPerSecond }
+                .thenByDescending { it.score })
+            .toList()
+
     fun parse(csv: String): List<Relay> {
         if (csv.isBlank()) return emptyList()
         val rows = parseCsv(csv)
