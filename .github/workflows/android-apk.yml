@@ -3,7 +3,7 @@ name: Android Chinese APK
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/vpngate-openvpn-foundation]
     paths:
       - 'android/**'
       - 'scripts/build_android.sh'
@@ -79,6 +79,10 @@ jobs:
 
       - name: Configure Maven Central mirror
         run: install -D -m 644 .github/maven-central-mirror.init.gradle.kts "${GRADLE_USER_HOME:-$HOME/.gradle}/init.d/maven-central-mirror.init.gradle.kts"
+
+      - name: Run Android unit tests
+        working-directory: android
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace -Pandroid.builder.sdkDownload=false
 
       - name: Build Android APK
         working-directory: android
