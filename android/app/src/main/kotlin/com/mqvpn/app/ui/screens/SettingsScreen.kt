@@ -124,6 +124,17 @@ fun SettingsScreen(
                     )
                     Hairline()
                     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("如何获得 mqvpn 连接", color = c.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "需要一台已安装 mqvpn 服务端的 Linux 服务器，并由管理员提供 mqvpn:// 连接链接或二维码。链接包含访问密钥，请像密码一样保管。连接后，本应用才能把手机的 Wi‑Fi、移动网络等路径合并使用。",
+                            color = c.t2, fontSize = 11.sp, lineHeight = 16.sp,
+                        )
+                        TextButton({ uriHandler.openUri("https://docs.mqvpn.org/guide/getting-started") }, Modifier.fillMaxWidth()) {
+                            Text("查看 mqvpn 官方服务器搭建指南", color = c.accent, fontSize = 12.sp)
+                        }
+                    }
+                    Hairline()
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text("Proton VPN Free", color = c.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Text("官方免费方案 · 不限流量 · 服务器由服务商自动分配", color = c.t2, fontSize = 11.sp)
                         TextButton({ uriHandler.openUri("https://protonvpn.com/free-vpn") }, Modifier.fillMaxWidth()) {
