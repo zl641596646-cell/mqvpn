@@ -80,8 +80,8 @@ fun pathCardViews(paths: List<PathInfo>, available: Set<PathType>, sample: Bandw
             name = t.cardName(),
             sub = when {
                 !avail -> t.unavailableSub()
-                t == PathType.CELLULAR -> "May use mobile data"
-                else -> mine.firstOrNull()?.iface ?: "Ready"
+                t == PathType.CELLULAR -> "可能使用移动数据"
+                else -> mine.firstOrNull()?.iface ?: "就绪"
             },
             type = t,
             available = avail,
@@ -96,7 +96,7 @@ fun pathCardViews(paths: List<PathInfo>, available: Set<PathType>, sample: Bandw
 /** The notice above every tab. WARN stays until the paths change again; OK goes away by itself. */
 data class BannerView(val text: String, val tone: Tone)
 
-private fun Set<PathType>.cardNames() = PathType.entries.filter { it in this }.joinToString(" and ") { it.cardName() }
+private fun Set<PathType>.cardNames() = PathType.entries.filter { it in this }.joinToString("和") { it.cardName() }
 
 /**
  * Desktop derive.ts failoverBanner: the banner after the paths went from [prev] to [next].
