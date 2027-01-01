@@ -56,10 +56,10 @@ import com.mqvpn.app.ui.screens.StatsScreen
 import com.mqvpn.app.ui.theme.LocalMqColors
 
 enum class Tab(val label: String, val icon: ImageVector) {
-    HOME("Home", Icons.Filled.Home),
-    PATHS("Paths", Icons.Filled.Menu),
-    STATS("Stats", Icons.Filled.BarChart),
-    SETTINGS("Settings", Icons.Filled.Settings),
+    HOME("首页", Icons.Filled.Home),
+    PATHS("线路", Icons.Filled.Menu),
+    STATS("统计", Icons.Filled.BarChart),
+    SETTINGS("设置", Icons.Filled.Settings),
 }
 
 fun startDestination(settings: DemoSettings): String =
@@ -155,7 +155,7 @@ private fun LoadErrorScreen(message: String, onRetry: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Couldn't load your settings", color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text("设置读取失败", color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Text(
             message, color = c.t2, fontSize = 13.sp, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
@@ -163,6 +163,6 @@ private fun LoadErrorScreen(message: String, onRetry: () -> Unit) {
         Button(
             onRetry, shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = Color.White),
-        ) { Text("Try again", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+        ) { Text("重试", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
     }
 }
