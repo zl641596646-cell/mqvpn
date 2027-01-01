@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.mqvpn.app.data
 
-import android.util.Base64
+import java.util.Base64
 import java.nio.charset.StandardCharsets
 
 /**
@@ -40,7 +40,7 @@ object VpnGateDirectory {
         if (indexes.values.any { it < 0 }) return emptyList()
 
         val result = ArrayList<Relay>()
-        for (row in rows.dropWhile { it !== headerRow }.drop(1)) {
+        for (row in rows.drop(rows.indexOf(headerRow) + 1)) {
             fun field(name: String): String = row.getOrNull(indexes.getValue(name))?.trim().orEmpty()
             val ip = field("IP")
             if (!isIpv4(ip)) continue
@@ -67,7 +67,7 @@ object VpnGateDirectory {
     private fun decodeProfile(encoded: String): String? {
         if (encoded.isBlank()) return null
         val decoded = try {
-            String(Base64.decode(encoded, Base64.DEFAULT), StandardCharsets.UTF_8)
+            String(Base64.getMimeDecoder().decode(encoded), StandardCharsets.UTF_8)
         } catch (_: IllegalArgumentException) {
             return null
         }
