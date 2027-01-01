@@ -84,10 +84,10 @@ fun PathsScreen(vm: MqvpnViewModel, settingsVm: SettingsViewModel, modifier: Mod
         modifier.fillMaxSize().background(c.win).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Paths", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text("网络路径", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Text(
-            if (backupMode) "Use carries your traffic. Backup stays idle until no Use connection works. Off leaves it out."
-            else "Use carries your traffic. If one connection fails, the others take over. Off leaves it out.",
+            if (backupMode) "主用：承载流量。备用：主用连接全部失效时才启用。关闭：不参与连接。"
+            else "主用连接承载流量；一条连接失效时，其他连接接管。关闭则不参与连接。",
             color = c.t2, fontSize = 12.5.sp, lineHeight = 19.sp,
         )
         for (card in cards) {
@@ -95,10 +95,10 @@ fun PathsScreen(vm: MqvpnViewModel, settingsVm: SettingsViewModel, modifier: Mod
             val on = t.get(s)
             val live = state is MqvpnState.Connected
             val (label, dot) = when {
-                !card.available -> "Unavailable" to c.sep
-                !on -> "Off" to c.t2
-                card.active -> "Active" to c.green
-                else -> "Ready" to c.t2
+                !card.available -> "不可用" to c.sep
+                !on -> "关闭" to c.t2
+                card.active -> "活动中" to c.green
+                else -> "就绪" to c.t2
             }
             MqCard(Modifier.alpha(if (card.available) 1f else 0.55f), PaddingValues14) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -133,7 +133,7 @@ fun PathsScreen(vm: MqvpnViewModel, settingsVm: SettingsViewModel, modifier: Mod
     }
 }
 
-private val ROLE_OPTIONS = listOf("Use" to PathRole.USE, "Backup" to PathRole.BACKUP, "Off" to PathRole.OFF)
+private val ROLE_OPTIONS = listOf("主用" to PathRole.USE, "备用" to PathRole.BACKUP, "关闭" to PathRole.OFF)
 
 private fun PathType.icon() = when (this) {
     PathType.WIFI -> Icons.Filled.Wifi
