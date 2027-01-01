@@ -108,7 +108,7 @@ private fun MainTabs(vm: MqvpnViewModel, settingsVm: SettingsViewModel, nav: Nav
     Scaffold(
         containerColor = c.win,
         bottomBar = {
-            NavigationBar(containerColor = c.card, modifier = Modifier.focusGroup()) {
+            NavigationBar(containerColor = c.card) {
                 Tab.entries.forEach { t ->
                     NavigationBarItem(
                         selected = tab == t,
@@ -126,7 +126,7 @@ private fun MainTabs(vm: MqvpnViewModel, settingsVm: SettingsViewModel, nav: Nav
         },
     ) { pad ->
         val banner by vm.banner.collectAsState()
-        Column(Modifier.padding(pad).focusGroup()) {
+        Column(Modifier.padding(pad)) {
             banner?.let { b ->
                 Text(
                     b.text, color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, lineHeight = 18.sp,
