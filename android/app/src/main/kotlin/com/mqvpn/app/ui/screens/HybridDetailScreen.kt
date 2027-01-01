@@ -20,20 +20,27 @@ fun HybridDetailScreen(settingsVm: SettingsViewModel, onBack: () -> Unit) {
     val s by settingsVm.draft.collectAsStateWithLifecycle()
     val editable by settingsVm.isEditable.collectAsStateWithLifecycle()
     val d = s ?: return
-    DetailScreen("TCP boost", onBack) {
+    DetailScreen("TCP 加速", onBack) {
         Text(
-            "Carries TCP over its own lane so it can use several connections. Needs hybrid support on " +
-                "the server; TCP connections fail otherwise.",
+            "通过独立网络通道传输 TCP 流量，从而利用多条网络连接。服务器必须支持混合传输功能，否则 TCP 连接将无法使用。",
             color = c.t2, fontSize = 13.sp, lineHeight = 19.sp,
         )
         EnumDropdownField(
-            label = "TCP mode",
+            label = "TCP 传输模式",
             options = MqvpnConfig.HybridTcpMode.entries,
             selected = d.hybridTcpModeEnum(),
-            displayName = { it.name.lowercase().replaceFirstChar(Char::uppercase) },
+            displayName = {
+                when (it.name.uppercase()) {
+                    "AUTO" -> "自动选择"
+                    "STREAM" -> "流式传输"
+                    "RAW" -> "原始传输"
+                    else -> it.name
+                }
+            },
             onSelect = { m -> settingsVm.update { it.copy(hybridTcpMode = m.name) } },
             enabled = editable,
         )
-        Text("Auto decides per connection. Stream always uses the lane. Raw never does.", color = c.t2, fontSize = 12.sp, lineHeight = 17.sp)
+        Text("自动模式会按连接情况选择；流式传输始终使用专用通道；原始传输不会使用该通道。",
+            color = c.t2, fontSize = 12.sp, lineHeight = 17.sp)
     }
 }
