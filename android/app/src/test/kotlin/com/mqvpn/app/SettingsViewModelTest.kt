@@ -91,7 +91,7 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         assertNull(failingViewModel.draft.value)
-        assertEquals("Load failed: boom", failingViewModel.loadError.value)
+        assertEquals("设置加载失败：boom", failingViewModel.loadError.value)
     }
 
     @Test
@@ -105,7 +105,7 @@ class SettingsViewModelTest {
         }
         val vm = SettingsViewModel(flakyRepository, mockManager, SavedStateHandle(), linkParser, gate)
         advanceUntilIdle()
-        assertEquals("Load failed: boom", vm.loadError.value)
+        assertEquals("设置加载失败：boom", vm.loadError.value)
 
         vm.retryLoad()
         advanceUntilIdle()
@@ -146,7 +146,7 @@ class SettingsViewModelTest {
 
         assertEquals(2, reads)
         // The error screen must stay up while the retry is pending, never a blank window.
-        assertEquals("Load failed: boom", vm.loadError.value)
+        assertEquals("设置加载失败：boom", vm.loadError.value)
         assertNull(vm.draft.value)
     }
 
@@ -260,7 +260,7 @@ class SettingsViewModelTest {
         advanceUntilIdle()
         viewModel.update { it.copy(killSwitch = true) }
         advanceUntilIdle()
-        assertEquals("Save failed: boom", viewModel.saveError.value)
+        assertEquals("设置保存失败：boom", viewModel.saveError.value)
         assertTrue(viewModel.draft.value!!.killSwitch)
     }
 
@@ -411,7 +411,7 @@ class SettingsViewModelTest {
         viewModel.offerLink("mqvpn://h?key=SECRET&PIN=x")
 
         val prompt = viewModel.linkPrompt.value as LinkPrompt.Rejected
-        assertEquals("This is not a valid mqvpn link", prompt.message)
+        assertEquals("这不是有效的 mqvpn 连接链接", prompt.message)
         assertFalse(prompt.message.contains("SECRET"))
         assertFalse(prompt.message.contains("mqvpn://"))
         assertEquals(testSettings, viewModel.draft.value)
@@ -425,7 +425,7 @@ class SettingsViewModelTest {
             parsed = LinkParse.Ok(link.copy(authKey = key))
             viewModel.offerLink("x")
             assertEquals(
-                LinkPrompt.Rejected("This link's access key can't be used in the app"),
+                LinkPrompt.Rejected("此连接链接中的访问密钥格式暂不受应用支持"),
                 viewModel.linkPrompt.value,
             )
             viewModel.dismissLink()
@@ -440,7 +440,7 @@ class SettingsViewModelTest {
         parsed = LinkParse.UnusableKey
         viewModel.offerLink("x")
         assertEquals(
-            LinkPrompt.Rejected("This link's access key can't be used in the app"),
+            LinkPrompt.Rejected("此连接链接中的访问密钥格式暂不受应用支持"),
             viewModel.linkPrompt.value,
         )
         coVerify(exactly = 0) { mockRepository.save(any()) }
@@ -516,7 +516,7 @@ class SettingsViewModelTest {
             viewModel.confirmLink()
             advanceUntilIdle()
 
-            assertEquals(confirmPrompt().copy(error = "Disconnect first"), viewModel.linkPrompt.value)
+            assertEquals(confirmPrompt().copy(error = "请先断开当前 VPN 连接"), viewModel.linkPrompt.value)
             assertEquals(testSettings, viewModel.draft.value)
             viewModel.dismissLink()
         }
@@ -534,7 +534,7 @@ class SettingsViewModelTest {
 
         viewModel.confirmLink()
 
-        assertEquals(confirmPrompt().copy(error = "Disconnect first"), viewModel.linkPrompt.value)
+        assertEquals(confirmPrompt().copy(error = "请先断开当前 VPN 连接"), viewModel.linkPrompt.value)
         assertEquals("typed.example.com:1", viewModel.addressText.value)
         assertTrue(viewModel.keyShown.value)
         advanceUntilIdle()
@@ -578,8 +578,8 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         val prompt = viewModel.linkPrompt.value as LinkPrompt.Confirm
-        assertTrue(prompt.error!!.startsWith("Fix this in Settings first: "))
-        assertTrue(prompt.error.contains("port"))
+        assertTrue(prompt.error!!.startsWith("请先在设置中修正："))
+        assertTrue(prompt.error.contains("端口"))
         assertEquals(before, viewModel.draft.value)
         coVerify(exactly = 0) { mockRepository.save(any()) }
     }
@@ -646,7 +646,7 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         assertEquals(
-            confirmPrompt().copy(busy = false, error = "Couldn't save the server. Try again."),
+            confirmPrompt().copy(busy = false, error = "服务器配置保存失败，请重试"),
             viewModel.linkPrompt.value,
         )
         assertEquals(before, viewModel.draft.value)
