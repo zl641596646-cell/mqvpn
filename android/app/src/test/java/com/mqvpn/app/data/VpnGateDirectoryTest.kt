@@ -34,4 +34,28 @@ class VpnGateDirectoryTest {
         assertTrue(VpnGateDirectory.parse(malformed).isEmpty())
         assertTrue(VpnGateDirectory.parse("\"unterminated").isEmpty())
     }
+    @Test fun ranksOnlyUsableRelaysByLatencyThenSpeedThenScore() {
+        fun relay(ip: String, ping: Long, speed: Long, score: Long) =
+            VpnGateDirectory.Relay(
+                hostName = ip, ip = ip, score = score, pingMs = ping,
+                speedBytesPerSecond = speed, country = "Test", countryCode = "TS",
+                sessions = 0, uptime = 0L, openVpnProfile = "client",
+            )
+
+        val ranked = VpnGateDirectory.rank(listOf(
+            relay("1.1.1.1", 80, 1_000, 10),
+            relay("1.1.1.2", 30, 500, 10),
+            relay("1.1.1.3", 30, 900, 5),
+            relay("1.1.1.4", 30, 900, 8),
+            relay("1.1.1.5", Long.MAX_VALUE, 9_999, 99),
+            relay("1.1.1.6", 10, 0, 99),
+            relay("1.1.1.7", -1, 9_999, 99),
+        ))
+
+        assertEquals(
+            listOf("1.1.1.4", "1.1.1.3", "1.1.1.2", "1.1.1.1"),
+            ranked.map { it.ip },
+        )
+    }
+
 }
