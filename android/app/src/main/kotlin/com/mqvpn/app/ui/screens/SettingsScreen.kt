@@ -211,7 +211,7 @@ fun SettingsScreen(
                             }
                         }
                     } else {
-                        ToggleRow("信任自签名证书", "Only for test servers you own", s.insecure, editable, last = true) { v ->
+                        ToggleRow("信任自签名证书", "仅用于你自己管理的测试服务器", s.insecure, editable, last = true) { v ->
                             settingsVm.update { it.copy(insecure = v) }
                         }
                     }
