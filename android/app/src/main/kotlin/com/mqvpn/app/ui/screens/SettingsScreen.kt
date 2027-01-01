@@ -111,6 +111,34 @@ fun SettingsScreen(
         saveError?.let { Text(it, color = c.red, fontSize = 12.sp) }
 
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            SectionLabel("可信免费 VPN 服务")
+            MqCard(padding = PaddingValuesRows) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        "仅列出服务商官方提供的免费方案。点击后会打开服务商官网；这些服务不能直接导入 mqvpn，也不会在后台自动连接。",
+                        color = c.t2, fontSize = 12.sp, lineHeight = 18.sp,
+                    )
+                    Hairline()
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Proton VPN Free", color = c.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("官方免费方案 · 不限流量 · 服务器由服务商自动分配", color = c.t2, fontSize = 11.sp)
+                        TextButton({ uriHandler.openUri("https://protonvpn.com/free-vpn") }, Modifier.fillMaxWidth()) {
+                            Text("打开 Proton VPN 官方页面", color = c.accent, fontSize = 12.sp)
+                        }
+                    }
+                    Hairline()
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Windscribe Free", color = c.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text("官方免费方案 · 每月 10 GB（验证邮箱后）或 2 GB", color = c.t2, fontSize = 11.sp)
+                        TextButton({ uriHandler.openUri("https://windscribe.com/features/use-for-free") }, Modifier.fillMaxWidth()) {
+                            Text("打开 Windscribe 官方页面", color = c.accent, fontSize = 12.sp)
+                        }
+                    }
+                }
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
             SectionLabel("服务器")
             MqCard(padding = PaddingValuesRows) {
                 Column {
