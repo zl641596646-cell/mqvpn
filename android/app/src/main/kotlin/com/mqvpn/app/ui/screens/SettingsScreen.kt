@@ -115,7 +115,11 @@ fun SettingsScreen(
             MqCard(padding = PaddingValuesRows) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "仅列出服务商官方提供的免费方案。点击后会打开服务商官网；这些服务不能直接导入 mqvpn，也不会在后台自动连接。",
+                        "当前没有找到经过核实、明确允许公众免费使用的 mqvpn 兼容节点。mqvpn 必须连接专用 mqvpn 服务器；不会把普通 VPN 服务冒充成可用节点。",
+                        color = c.t2, fontSize = 12.sp, lineHeight = 18.sp,
+                    )
+                    Text(
+                        "下面仅是正规服务商的独立免费 VPN 入口，不可直接导入本应用，也不会自动连接。只有取得服务商明确授权且协议兼容的服务器，才会加入节点列表。",
                         color = c.t2, fontSize = 12.sp, lineHeight = 18.sp,
                     )
                     Hairline()
