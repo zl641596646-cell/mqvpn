@@ -30,31 +30,31 @@ class DeriveTest {
 
     @Test fun connected() {
         val v = statusView(MqvpnState.Connected(tunnel), "00:12:41")
-        assertEquals("Connected", v.title)
-        assertEquals("Protected · 00:12:41", v.sub)
+        assertEquals("已连接", v.title)
+        assertEquals("流量已受保护 · 00:12:41", v.sub)
         assertEquals(Tone.OK, v.tone)
         assertFalse(v.pulsing)
     }
 
     @Test fun disconnected() {
         val v = statusView(MqvpnState.Disconnected, null)
-        assertEquals("Not Connected", v.title)
-        assertEquals("Tap the button to connect and protect your traffic", v.sub)
+        assertEquals("未连接", v.title)
+        assertEquals("点击按钮连接，保护你的网络流量", v.sub)
         assertFalse(v.pulsing)
     }
 
     @Test fun connectingAndReconnectingPulse() {
         for (s in listOf(MqvpnState.Connecting, MqvpnState.Reconnecting(ReconnectInfo(3)))) {
             val v = statusView(s, null)
-            assertEquals("Connecting…", v.title)
-            assertEquals("Contacting server…", v.sub)
+            assertEquals("正在连接…", v.title)
+            assertEquals("正在联系服务器…", v.sub)
             assertTrue(v.pulsing)
         }
     }
 
     @Test fun errorShowsMessage() {
         val v = statusView(MqvpnState.Error(MqvpnError.AuthFailed("PSK authentication failed")), null)
-        assertEquals("Not Connected", v.title)
+        assertEquals("未连接", v.title)
         assertEquals("PSK authentication failed", v.sub)
         assertEquals(Tone.WARN, v.tone)
     }
@@ -72,15 +72,15 @@ class DeriveTest {
             setOf(PathType.WIFI, PathType.CELLULAR), sample,
         )
         assertEquals(listOf(PathType.WIFI, PathType.CELLULAR, PathType.ETHERNET, PathType.BLUETOOTH), v.map { it.type })
-        assertEquals(listOf("Wi-Fi", "Cellular", "Ethernet", "Bluetooth"), v.map { it.name })
+        assertEquals(listOf("无线网络", "移动网络", "以太网", "蓝牙"), v.map { it.name })
         assertEquals(listOf(true, true, false, false), v.map { it.available })
         assertEquals(listOf(true, false, false, false), v.map { it.active })
         assertEquals(listOf(true, true, false, false), v.map { it.connected }) // standby backup counts
         assertEquals(40_000_000L, v[0].rateBps) // download rate, as desktop Paths.svelte shows p.rate
         assertEquals(1f, v[0].barFraction, 0f)
         assertEquals(0.25f, v[1].barFraction, 0f)
-        assertEquals("Not connected to a paired device", v[3].sub)
-        assertEquals("No cable", v[2].sub)
+        assertEquals("未连接已配对设备", v[3].sub)
+        assertEquals("未连接网线", v[2].sub)
     }
 
     @Test fun backupPathStaysListedAfterFailover() {
@@ -98,7 +98,7 @@ class DeriveTest {
         val up = listOf(path("wifi-1"), path("cellular-2", 3))
         val down = listOf(path("cellular-2", 3)) // Android removes the lost network's path
         val b = failoverBanner(up, down, setOf(PathType.WIFI), true, null)
-        assertEquals(BannerView("Wi-Fi lost — traffic continues on Cellular.", Tone.WARN), b)
+        assertEquals(BannerView("无线网络 已断开，流量正在通过 移动网络 继续传输。", Tone.WARN), b)
         assertEquals(b, failoverBanner(down, down, setOf(PathType.WIFI), true, b)) // no change keeps it
         assertNull(failoverBanner(down, up, setOf(PathType.WIFI), true, b))
         assertNull(failoverBanner(down, emptyList(), setOf(PathType.WIFI), true, b)) // the backup went too
@@ -115,15 +115,15 @@ class DeriveTest {
         val both = listOf(path("wifi-1"), path("cellular-2"))
         val cellOnly = listOf(path("cellular-2"), path("wifi-1", 2))
         assertEquals(
-            BannerView("Wi-Fi lost — traffic continues on Cellular.", Tone.WARN),
+            BannerView("无线网络 已断开，流量正在通过 移动网络 继续传输。", Tone.WARN),
             failoverBanner(both, cellOnly, wifiCell, false, null),
         )
         assertEquals(
-            BannerView("Wi-Fi is back — sharing traffic across both connections again.", Tone.OK),
+            BannerView("无线网络 已恢复，现已重新通过两条网络共同传输流量。", Tone.OK),
             failoverBanner(cellOnly, both, wifiCell, false, null),
         )
         assertEquals(
-            "Wi-Fi and Cellular are back — sharing traffic across both connections again.",
+            "无线网络 和 移动网络 已恢复，现已重新通过两条网络共同传输流量。",
             failoverBanner(emptyList(), both, wifiCell, false, null)?.text,
         )
     }
