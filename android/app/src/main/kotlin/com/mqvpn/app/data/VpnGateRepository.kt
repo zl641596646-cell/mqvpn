@@ -31,11 +31,7 @@ class VpnGateRepository(
                 require(text.length <= MAX_RESPONSE_CHARS) { "VPN Gate directory response is too large" }
                 text
             }
-            VpnGateDirectory.parse(csv)
-                .filter { it.pingMs != Long.MAX_VALUE && it.speedBytesPerSecond > 0L }
-                .sortedWith(compareBy<VpnGateDirectory.Relay> { it.pingMs }
-                    .thenByDescending { it.speedBytesPerSecond }
-                    .thenByDescending { it.score })
+            VpnGateDirectory.rank(VpnGateDirectory.parse(csv))
         } finally {
             connection.disconnect()
         }
