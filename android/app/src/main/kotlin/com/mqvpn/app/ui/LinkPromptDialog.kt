@@ -30,21 +30,21 @@ fun LinkPromptDialog(prompt: LinkPrompt, current: String?, canApply: Boolean, on
         is LinkPrompt.Confirm -> AlertDialog(
             onDismissRequest = onDismiss,
             containerColor = c.card,
-            title = { Text("Add this server?", color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) },
+            title = { Text("添加此服务器？", color = c.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold) },
             text = {
                 DropObscuredTouches()
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    InfoRow("Server", prompt.server)
-                    InfoRow("Security", if (prompt.pinned) "Server key pinned" else "Verified by certificate")
-                    if (current != null) Text("This replaces your current server ($current).", color = c.t2, fontSize = 12.sp, lineHeight = 17.sp)
-                    if (!canApply) Text("Disconnect first", color = c.orange, fontSize = 12.sp)
-                    prompt.error?.takeIf { it != "Disconnect first" }?.let { Text(it, color = c.red, fontSize = 12.sp) }
+                    InfoRow("服务器", prompt.server)
+                    InfoRow("安全验证", if (prompt.pinned) "已固定服务器密钥" else "已通过证书验证")
+                    if (current != null) Text("添加后将替换当前服务器（$current）。", color = c.t2, fontSize = 12.sp, lineHeight = 17.sp)
+                    if (!canApply) Text("请先断开当前 VPN 连接", color = c.orange, fontSize = 12.sp)
+                    prompt.error?.takeIf { it != "请先断开当前 VPN 连接" }?.let { Text(it, color = c.red, fontSize = 12.sp) }
                 }
             },
             confirmButton = {
-                TextButton(onConfirm, enabled = canApply && !prompt.busy) { Text("Use server", color = c.accent) }
+                TextButton(onConfirm, enabled = canApply && !prompt.busy) { Text("使用此服务器", color = c.accent) }
             },
-            dismissButton = { TextButton(onDismiss) { Text("Cancel", color = c.accent) } },
+            dismissButton = { TextButton(onDismiss) { Text("取消", color = c.accent) } },
         )
         is LinkPrompt.Rejected -> AlertDialog(
             onDismissRequest = onDismiss,
@@ -53,7 +53,7 @@ fun LinkPromptDialog(prompt: LinkPrompt, current: String?, canApply: Boolean, on
                 DropObscuredTouches()
                 Text(prompt.message, color = c.text, fontSize = 14.sp)
             },
-            confirmButton = { TextButton(onDismiss) { Text("OK", color = c.accent) } },
+            confirmButton = { TextButton(onDismiss) { Text("确定", color = c.accent) } },
         )
     }
 }
@@ -77,7 +77,7 @@ private fun InfoRow(label: String, value: String) {
     }
 }
 
-/** Reads the clipboard only when tapped; always enabled so a connected user gets the "Disconnect first" answer. */
+/** Reads the clipboard only when tapped; always enabled so a connected user gets the "请先断开当前 VPN 连接" answer. */
 @Composable
 fun PasteLinkButton(settingsVm: SettingsViewModel, modifier: Modifier = Modifier) {
     val c = LocalMqColors.current
@@ -91,5 +91,5 @@ fun PasteLinkButton(settingsVm: SettingsViewModel, modifier: Modifier = Modifier
             }
         },
         modifier,
-    ) { Text("Paste connection link", color = c.accent, fontSize = 13.sp) }
+    ) { Text("粘贴连接链接", color = c.accent, fontSize = 13.sp) }
 }
