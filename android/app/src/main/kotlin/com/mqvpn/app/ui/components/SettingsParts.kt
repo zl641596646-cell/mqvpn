@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.sp
 import com.mqvpn.app.ui.theme.LocalMqColors
 
 /** Shown where the UI refuses to turn off the last enabled connection (backs DemoSettings.pathPolicyValid). */
-const val LAST_PATH_CAPTION = "Keep at least one connection on."
+const val LAST_PATH_CAPTION = "至少保留一条网络连接处于开启状态。"
 
 /** Small uppercase section heading (desktop sectionLabel). */
 @Composable
@@ -90,7 +90,7 @@ fun DetailScreen(title: String, onBack: () -> Unit, content: @Composable ColumnS
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onBack) { Text("‹ Settings", color = c.accent, fontSize = 14.sp) }
+            TextButton(onBack) { Text("‹ 返回设置", color = c.accent, fontSize = 14.sp) }
         }
         Text(title, color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         content()
