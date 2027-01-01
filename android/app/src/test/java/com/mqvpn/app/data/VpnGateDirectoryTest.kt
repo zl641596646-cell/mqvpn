@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 package com.mqvpn.app.data
 
-import android.util.Base64
+import java.util.Base64
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class VpnGateDirectoryTest {
     private fun csv(profile: String): String {
-        val encoded = Base64.encodeToString(profile.toByteArray(), Base64.NO_WRAP)
+        val encoded = Base64.getEncoder().encodeToString(profile.toByteArray())
         return """#HostName,IP,Score,Ping,Speed,CountryLong,CountryShort,NumVpnSessions,Uptime,OpenVPN_ConfigData_Base64
 "relay, one",1.2.3.4,123,45,9000,"United, States",US,2,1000,$encoded
 """
