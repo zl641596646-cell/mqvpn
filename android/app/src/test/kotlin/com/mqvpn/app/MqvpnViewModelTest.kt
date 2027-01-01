@@ -209,7 +209,7 @@ class MqvpnViewModelTest {
 
         pathsFlow.value = listOf(p("cellular-2"))
         runCurrent()
-        assertEquals("Wi-Fi lost — traffic continues on Cellular.", viewModel.banner.value?.text)
+        assertEquals("无线网络 已断开，流量正在通过 移动网络 继续传输。", viewModel.banner.value?.text)
 
         pathsFlow.value = listOf(p("wifi-1"), p("cellular-2"))
         runCurrent()
