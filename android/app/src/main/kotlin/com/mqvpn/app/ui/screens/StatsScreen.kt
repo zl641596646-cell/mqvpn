@@ -58,24 +58,24 @@ fun StatsScreen(
         modifier.fillMaxSize().background(c.win).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Statistics", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text("统计信息", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         // Reconnecting keeps the session's history (the VM holds it): show the
         // charts through an outage instead of dropping to the empty state.
         if (state is MqvpnState.Connected || state is MqvpnState.Reconnecting) {
             if (state is MqvpnState.Reconnecting) {
-                Text("Reconnecting…", color = c.orange, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Text("正在重新连接…", color = c.orange, fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
-            RateChartCard("Download", history, Direction.DOWNLOAD, nowMs)
-            RateChartCard("Upload", history, Direction.UPLOAD, nowMs)
+            RateChartCard("下载", history, Direction.DOWNLOAD, nowMs)
+            RateChartCard("上传", history, Direction.UPLOAD, nowMs)
             MqCard(padding = PaddingValuesRows) {
                 Column {
                     // elapsed is null while Reconnecting (it restarts on the new session)
-                    KvRow("Session time", elapsed?.let(::fmtElapsed) ?: "—", c, false)
-                    KvRow("Data received", fmtBytes(stats.bytesRx), c, false)
-                    KvRow("Data sent", fmtBytes(stats.bytesTx), c, false)
-                    KvRow("Latency", "${stats.srttMs} ms", c, false)
+                    KvRow("连接时长", elapsed?.let(::fmtElapsed) ?: "—", c, false)
+                    KvRow("已接收数据", fmtBytes(stats.bytesRx), c, false)
+                    KvRow("已发送数据", fmtBytes(stats.bytesTx), c, false)
+                    KvRow("延迟", "${stats.srttMs} ms", c, false)
                     // lossPct is a fraction (0.02 = 2%)
-                    KvRow("Packet loss", loss?.let { String.format(Locale.US, "%.1f%%", it * 100) } ?: "—", c, true)
+                    KvRow("丢包", loss?.let { String.format(Locale.US, "%.1f%%", it * 100) } ?: "—", c, true)
                 }
             }
             if (draft?.reorderEnabled == true) {
@@ -84,10 +84,10 @@ fun StatsScreen(
                 val r = reorder.cumulative
                 MqCard(padding = PaddingValuesRows) {
                     Column {
-                        KvRow("Packets delivered", "%,d".format(r.delivered), c, false)
-                        KvRow("Out-of-order gaps", "%,d".format(r.gapCount), c, false)
-                        KvRow("Recovered in buffer", "%,d".format(r.gapFilled), c, false)
-                        KvRow("Lost to timeout", "%,d".format(r.gapTimeout), c, true)
+                        KvRow("已送达数据包", "%,d".format(r.delivered), c, false)
+                        KvRow("乱序间隔", "%,d".format(r.gapCount), c, false)
+                        KvRow("缓冲区恢复", "%,d".format(r.gapFilled), c, false)
+                        KvRow("超时丢失", "%,d".format(r.gapTimeout), c, true)
                     }
                 }
             }
@@ -98,8 +98,8 @@ fun StatsScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(Icons.Filled.BarChart, null, tint = c.t2, modifier = Modifier.padding(4.dp))
-                Text("Connect to see live statistics", color = c.t2, fontSize = 13.sp)
-                Text("Go to Home", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium,
+                Text("连接后即可查看实时统计", color = c.t2, fontSize = 13.sp)
+                Text("返回首页", color = c.accent, fontSize = 13.sp, fontWeight = FontWeight.Medium,
                     modifier = Modifier.clickable(onClick = onGoHome).padding(8.dp))
             }
         }
