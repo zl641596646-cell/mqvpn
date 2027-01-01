@@ -267,34 +267,34 @@ class EventLogTest {
 
     @Test
     fun `eventText renders CoreState`() {
-        assertEquals("core → Connected", eventText(LogEvent.Kind.CoreState("Connected")))
+        assertEquals("核心状态 → Connected", eventText(LogEvent.Kind.CoreState("Connected")))
     }
 
     @Test
     fun `eventText renders PathAdded`() {
-        assertEquals("wlan0 added (Active)", eventText(LogEvent.Kind.PathAdded("wlan0", 1)))
+        assertEquals("已添加网络 wlan0（活动中）", eventText(LogEvent.Kind.PathAdded("wlan0", 1)))
     }
 
     @Test
     fun `eventText renders PathRemoved`() {
-        assertEquals("wlan0 removed", eventText(LogEvent.Kind.PathRemoved("wlan0")))
+        assertEquals("已移除网络 wlan0", eventText(LogEvent.Kind.PathRemoved("wlan0")))
     }
 
     @Test
     fun `eventText renders PathStatus`() {
         assertEquals(
-            "wlan0: Pending → Active",
+            "wlan0：等待中 → 活动中",
             eventText(LogEvent.Kind.PathStatus("wlan0", 0, 1)),
         )
     }
 
     @Test
     fun `eventText renders Error`() {
-        assertEquals("error: tls failed", eventText(LogEvent.Kind.Error("tls failed")))
+        assertEquals("错误：tls failed", eventText(LogEvent.Kind.Error("tls failed")))
     }
 
     @Test
     fun `eventText renders Reconnecting`() {
-        assertEquals("reconnecting in 4s", eventText(LogEvent.Kind.Reconnecting(4)))
+        assertEquals("将在 4 秒后重新连接", eventText(LogEvent.Kind.Reconnecting(4)))
     }
 }
