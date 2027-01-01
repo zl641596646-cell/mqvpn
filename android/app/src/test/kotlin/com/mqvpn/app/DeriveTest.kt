@@ -123,7 +123,7 @@ class DeriveTest {
             failoverBanner(cellOnly, both, wifiCell, false, null),
         )
         assertEquals(
-            "无线网络 和 移动网络 已恢复，现已重新通过两条网络共同传输流量。",
+            "无线网络和移动网络 已恢复，现已重新通过两条网络共同传输流量。",
             failoverBanner(emptyList(), both, wifiCell, false, null)?.text,
         )
     }
