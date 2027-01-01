@@ -214,7 +214,7 @@ class MqvpnViewModel(
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
-                _connectError.value = "Connect failed: ${t.message}"
+                _connectError.value = "连接失败：${t.message}"
             } finally {
                 _connectPending.value = false
                 gate.end()
