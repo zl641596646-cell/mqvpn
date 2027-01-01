@@ -309,7 +309,7 @@ fun SettingsScreen(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Disclosure("Event log (${events.size})", logOpen) { logOpen = !logOpen }
+            Disclosure("事件日志（${events.size}）", logOpen) { logOpen = !logOpen }
             if (logOpen) MqCard(padding = PaddingValuesRows) {
                 Column {
                     if (events.isEmpty()) Text("暂无事件。", color = c.t2, fontSize = 12.sp, modifier = Modifier.padding(vertical = 11.dp))
@@ -334,7 +334,7 @@ fun SettingsScreen(
         // Google Play's User Data policy requires a privacy policy link inside the app.
         TextButton({ uriHandler.openUri(PRIVACY_POLICY_URL) }, Modifier.fillMaxWidth()) { Text("隐私政策", color = c.accent, fontSize = 12.sp) }
         Text(
-            "mqvpn ${runCatching { MqvpnSdk.getVersion() }.getOrDefault("—")} · MASQUE over Multipath QUIC",
+            "mqvpn ${runCatching { MqvpnSdk.getVersion() }.getOrDefault("—")} · MASQUE 多路径 QUIC",
             color = c.t2, fontSize = 10.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
         )
     }
