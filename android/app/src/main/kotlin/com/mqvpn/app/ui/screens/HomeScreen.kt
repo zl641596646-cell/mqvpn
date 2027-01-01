@@ -241,7 +241,7 @@ fun HomeScreen(
                     Text(buildAnnotatedString {
                         append("当前流量")
                         withStyle(SpanStyle(color = c.text, fontWeight = FontWeight.SemiBold)) { append("未加密") }
-                        append("。立即连接以保护流量并 объедин合多条网络。")
+                        append("。立即连接以保护流量并整合多条网络。")
                     }, color = c.t2, fontSize = 12.5.sp, lineHeight = 18.sp)
                 }
             }
