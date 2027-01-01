@@ -78,36 +78,36 @@ fun SetupScreen(vm: MqvpnViewModel, settingsVm: SettingsViewModel, onDone: () ->
         modifier.fillMaxSize().background(c.win).windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 20.dp),
     ) {
-        Text("Step ${step + 1} of 3", color = c.t2, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Text("第 ${step + 1} 步，共 3 步", color = c.t2, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             when (step) {
                 0 -> {
                     Column(Modifier.fillMaxWidth().padding(top = 28.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp)) {
                         MqvpnMark(Modifier.size(96.dp))
                         Text(
-                            "All your connections.\nOne stronger connection.", color = c.text, fontSize = 22.sp,
+                            "整合所有网络，\n获得更稳定、更强的连接。", color = c.text, fontSize = 22.sp,
                             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                         )
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Bullet("Uses Wi‑Fi and Cellular at the same time for more speed")
-                        Bullet("If one connection drops, the others take over instantly — calls and downloads keep going")
-                        Bullet("All traffic is encrypted, end to end")
+                        Bullet("同时使用 Wi‑Fi 和移动网络，提升速度")
+                        Bullet("一条网络中断时，其他网络会立即接管，通话和下载尽量保持不中断")
+                        Bullet("所有流量均进行端到端加密")
                     }
                 }
                 1 -> {
-                    Heading("Connect to your server")
+                    Heading("连接到你的服务器")
                     Text(
-                        "Your server admin gives you these two values. On your own server, run mqvpn --genkey to create a key.",
+                        "请向服务器管理员获取以下两项信息。自建服务器可运行 mqvpn --genkey 生成密钥。",
                         color = c.t2, fontSize = 13.sp, lineHeight = 19.sp,
                     )
                     PasteLinkButton(settingsVm)
                     OutlinedTextField(
                         value = addr,
                         onValueChange = settingsVm::editAddress,
-                        label = { Text("Server address") },
+                        label = { Text("服务器地址") },
                         isError = addr.isNotEmpty() && parsed == null,
-                        supportingText = { if (addr.isNotEmpty() && parsed == null) Text("Enter a server address, e.g. vpn.example.com:443") },
+                        supportingText = { if (addr.isNotEmpty() && parsed == null) Text("请输入服务器地址，例如 vpn.example.com:443") },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                         modifier = Modifier.fillMaxWidth(),
@@ -115,25 +115,25 @@ fun SetupScreen(vm: MqvpnViewModel, settingsVm: SettingsViewModel, onDone: () ->
                     OutlinedTextField(
                         value = s.authKey,
                         onValueChange = { t -> settingsVm.update { it.copy(authKey = t) } },
-                        label = { Text("Access key") },
+                        label = { Text("访问密钥") },
                         singleLine = true,
                         visualTransformation = if (keyShown) VisualTransformation.None else PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        trailingIcon = { TextButton(settingsVm::toggleKeyShown) { Text(if (keyShown) "Hide" else "Show", color = c.accent, fontSize = 12.sp) } },
+                        trailingIcon = { TextButton(settingsVm::toggleKeyShown) { Text(if (keyShown) "隐藏" else "显示", color = c.accent, fontSize = 12.sp) } },
                         modifier = Modifier.fillMaxWidth(),
                     )
                     MqCard(padding = PaddingValues14) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             if (s.serverPin.isNotEmpty()) {
-                                Text("Server key pinned", color = c.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                                Text("已固定服务器密钥", color = c.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
                                 TextButton({ settingsVm.update { it.copy(serverPin = "") } }, enabled = editable) {
-                                    Text("Remove", color = c.accent, fontSize = 12.sp)
+                                    Text("移除", color = c.accent, fontSize = 12.sp)
                                 }
                             } else {
                                 Column(Modifier.weight(1f)) {
-                                    Text("Trust self-signed certificate", color = c.text, fontSize = 13.sp)
+                                    Text("信任自签名证书", color = c.text, fontSize = 13.sp)
                                     Text(
-                                        "Only for test servers you own. Turn off once your server has a real certificate.",
+                                        "仅用于你自己拥有的测试服务器。服务器配置正式证书后请关闭此选项。",
                                         color = c.t2, fontSize = 11.sp, lineHeight = 15.sp,
                                     )
                                 }
@@ -141,12 +141,12 @@ fun SetupScreen(vm: MqvpnViewModel, settingsVm: SettingsViewModel, onDone: () ->
                             }
                         }
                     }
-                    Text("Android will ask for VPN permission the first time you connect.", color = c.t2, fontSize = 12.sp, lineHeight = 17.sp)
+                    Text("首次连接时，Android 会请求 VPN 权限。", color = c.t2, fontSize = 12.sp, lineHeight = 17.sp)
                 }
                 else -> {
-                    Heading("Your connections")
+                    Heading("你的网络连接")
                     Text(
-                        "We found these on your device. Use carries traffic; Off leaves a connection out. Change this anytime in Paths.",
+                        "已检测到以下网络。主用网络承载流量；关闭则不参与连接。你可以随时在“网络路径”中修改。",
                         color = c.t2, fontSize = 13.sp, lineHeight = 19.sp,
                     )
                     for (t in TRANSPORTS) {
@@ -156,7 +156,7 @@ fun SetupScreen(vm: MqvpnViewModel, settingsVm: SettingsViewModel, onDone: () ->
                             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 Column {
                                     Text(t.name, color = c.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                                    Text(if (found) t.sub else "Not available", color = c.t2, fontSize = 11.sp)
+                                    Text(if (found) t.sub else "不可用", color = c.t2, fontSize = 11.sp)
                                 }
                                 if (found) UseOffSegmented(on) { want ->
                                     // Turning the last connection Off would leave no path (never persistable): refuse.
@@ -171,17 +171,17 @@ fun SetupScreen(vm: MqvpnViewModel, settingsVm: SettingsViewModel, onDone: () ->
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (step == 0) {
-                PrimaryButton("Get Started", true) { step = 1 }
-                TextButton(onDone, Modifier.fillMaxWidth()) { Text("Skip setup", color = c.t2, fontSize = 13.sp) }
+                PrimaryButton("开始使用", true) { step = 1 }
+                TextButton(onDone, Modifier.fillMaxWidth()) { Text("跳过设置", color = c.t2, fontSize = 13.sp) }
             } else {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         { step -= 1 },
                         colors = ButtonDefaults.buttonColors(containerColor = c.fill, contentColor = c.text),
                         shape = RoundedCornerShape(10.dp),
-                    ) { Text("Back") }
-                    if (step == 1) PrimaryButton("Continue", parsed != null, Modifier.weight(1f)) { step = 2 }
-                    else PrimaryButton("Finish Setup", s.pathPolicyValid(), Modifier.weight(1f), onDone)
+                    ) { Text("上一步") }
+                    if (step == 1) PrimaryButton("继续", parsed != null, Modifier.weight(1f)) { step = 2 }
+                    else PrimaryButton("完成设置", s.pathPolicyValid(), Modifier.weight(1f), onDone)
                 }
             }
         }
@@ -194,10 +194,10 @@ internal class Transport(
 )
 
 internal val TRANSPORTS = listOf(
-    Transport(PathType.WIFI, "Wi‑Fi", "Wireless network", { it.pathWifi }, { d, v -> d.copy(pathWifi = v) }),
-    Transport(PathType.CELLULAR, "Cellular", "May use mobile data", { it.pathCellular }, { d, v -> d.copy(pathCellular = v) }),
-    Transport(PathType.ETHERNET, "Ethernet", "Wired or USB network", { it.pathEthernet }, { d, v -> d.copy(pathEthernet = v) }),
-    Transport(PathType.BLUETOOTH, "Bluetooth", "A paired phone's internet", { it.bluetoothPathEnabled }, { d, v -> d.copy(bluetoothPathEnabled = v) }),
+    Transport(PathType.WIFI, "Wi‑Fi 无线网络", "无线网络", { it.pathWifi }, { d, v -> d.copy(pathWifi = v) }),
+    Transport(PathType.CELLULAR, "移动网络", "可能使用移动数据", { it.pathCellular }, { d, v -> d.copy(pathCellular = v) }),
+    Transport(PathType.ETHERNET, "以太网", "有线或 USB 网络", { it.pathEthernet }, { d, v -> d.copy(pathEthernet = v) }),
+    Transport(PathType.BLUETOOTH, "蓝牙", "已配对手机的网络", { it.bluetoothPathEnabled }, { d, v -> d.copy(bluetoothPathEnabled = v) }),
 )
 
 @Composable
