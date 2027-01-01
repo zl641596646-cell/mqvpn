@@ -106,12 +106,12 @@ fun SettingsScreen(
         modifier.fillMaxSize().background(c.win).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text("Settings", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-        if (!editable) Text("Disconnect to change settings.", color = c.t2, fontSize = 12.5.sp, lineHeight = 19.sp)
+        Text("设置", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        if (!editable) Text("请先断开连接，再修改设置。", color = c.t2, fontSize = 12.5.sp, lineHeight = 19.sp)
         saveError?.let { Text(it, color = c.red, fontSize = 12.sp) }
 
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            SectionLabel("Server")
+            SectionLabel("服务器")
             MqCard(padding = PaddingValuesRows) {
                 Column {
                     PasteLinkButton(settingsVm)
@@ -120,10 +120,10 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = addr,
                             onValueChange = settingsVm::editAddress,
-                            label = { Text("Address") },
+                            label = { Text("地址") },
                             isError = parsed == null || errors.containsKey("serverAddress") || errors.containsKey("serverPort"),
                             supportingText = {
-                                if (parsed == null) Text("Enter a server address, e.g. vpn.example.com:443")
+                                if (parsed == null) Text("请输入服务器地址，例如 vpn.example.com:443")
                                 else (errors["serverAddress"] ?: errors["serverPort"])?.let { Text(it) }
                             },
                             singleLine = true,
@@ -137,9 +137,9 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = s.tlsServerName,
                             onValueChange = { t -> settingsVm.update { it.copy(tlsServerName = t) } },
-                            label = { Text("TLS server name") },
-                            placeholder = { Text("Same as the address") },
-                            supportingText = { Text("The name on the server's certificate, if you connect by IP address") },
+                            label = { Text("TLS 服务器名称") },
+                            placeholder = { Text("与服务器地址相同") },
+                            supportingText = { Text("如果通过 IP 地址连接，请填写服务器证书上的名称") },
                             singleLine = true,
                             enabled = editable,
                             modifier = Modifier.fillMaxWidth(),
@@ -150,25 +150,25 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = s.authKey,
                             onValueChange = { t -> settingsVm.update { it.copy(authKey = t) } },
-                            label = { Text("Access key") },
+                            label = { Text("访问密钥") },
                             singleLine = true,
                             enabled = editable,
                             visualTransformation = if (keyShown) VisualTransformation.None else PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                            trailingIcon = { TextButton(settingsVm::toggleKeyShown) { Text(if (keyShown) "Hide" else "Show", color = c.accent, fontSize = 12.sp) } },
+                            trailingIcon = { TextButton(settingsVm::toggleKeyShown) { Text(if (keyShown) "隐藏" else "显示", color = c.accent, fontSize = 12.sp) } },
                             modifier = Modifier.fillMaxWidth(),
                         )
                     }
                     Hairline()
                     if (s.serverPin.isNotEmpty()) {
                         Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text("Server key pinned", color = c.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                            Text("已固定服务器密钥", color = c.text, fontSize = 13.sp, modifier = Modifier.weight(1f))
                             TextButton({ settingsVm.update { it.copy(serverPin = "") } }, enabled = editable) {
-                                Text("Remove", color = c.accent, fontSize = 12.sp)
+                                Text("移除", color = c.accent, fontSize = 12.sp)
                             }
                         }
                     } else {
-                        ToggleRow("Trust self-signed certificate", "Only for test servers you own", s.insecure, editable, last = true) { v ->
+                        ToggleRow("信任自签名证书", "Only for test servers you own", s.insecure, editable, last = true) { v ->
                             settingsVm.update { it.copy(insecure = v) }
                         }
                     }
@@ -177,13 +177,13 @@ fun SettingsScreen(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            SectionLabel("Protection")
+            SectionLabel("连接保护")
             MqCard(padding = PaddingValuesRows) {
                 Column {
-                    ToggleRow("Kill switch", "If the VPN drops, block all traffic so nothing leaks", s.killSwitch, editable, last = false) { v ->
+                    ToggleRow("网络锁定开关", "VPN 意外断开时阻止所有网络流量，防止数据泄漏", s.killSwitch, editable, last = false) { v ->
                         settingsVm.update { it.copy(killSwitch = v) }
                     }
-                    ToggleRow("Reconnect automatically", "Retry every 5 seconds if the server is unreachable", s.autoReconnect, editable, last = true) { v ->
+                    ToggleRow("自动重新连接", "无法连接服务器时，每 5 秒重试一次", s.autoReconnect, editable, last = true) { v ->
                         settingsVm.update { it.copy(autoReconnect = v) }
                     }
                 }
@@ -191,11 +191,11 @@ fun SettingsScreen(
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Disclosure("Advanced", advOpen) { advOpen = !advOpen }
+            Disclosure("高级设置", advOpen) { advOpen = !advOpen }
             if (advOpen) MqCard(padding = PaddingValuesRows) {
                 Column {
                     Column(Modifier.padding(vertical = 11.dp).selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("How traffic is split", color = c.text, fontSize = 13.sp)
+                        Text("流量分配方式", color = c.text, fontSize = 13.sp)
                         val choice = s.splitChoice()
                         for ((opt, label, dim) in SPLIT_OPTIONS) {
                             SplitRadio(opt == choice, editable, label, dim, c) {
@@ -203,18 +203,18 @@ fun SettingsScreen(
                                 if (opt != choice) settingsVm.update { it.applySplitChoice(opt) }
                             }
                             if (opt == choice && applied != null) {
-                                val note = if (applied) "✓ applied by the server" else info?.let(::serverSchedulerLine) ?: "not applied by the server"
+                                val note = if (applied) "✓ 已由服务器应用" else info?.let(::serverSchedulerLine) ?: "尚未由服务器应用"
                                 Text(note, color = if (applied) c.t2 else c.orange, fontSize = 11.sp, modifier = Modifier.padding(start = 26.dp))
                             }
                             if (opt == SplitChoice.REDUNDANT && opt == choice) {
                                 Text(
-                                    "Choose UDP ports ›", color = c.accent, fontSize = 12.sp,
+                                    "选择 UDP 端口 ›", color = c.accent, fontSize = 12.sp,
                                     modifier = Modifier.padding(start = 26.dp).clickable { onNavigate("redundantDetail") },
                                 )
                             }
                             if (opt == SplitChoice.BACKUP && opt == choice) {
                                 Text(
-                                    "Choose backup connections ›", color = c.accent, fontSize = 12.sp,
+                                    "选择备用连接 ›", color = c.accent, fontSize = 12.sp,
                                     modifier = Modifier.padding(start = 26.dp).clickable(onClick = onOpenPaths),
                                 )
                             }
@@ -222,24 +222,24 @@ fun SettingsScreen(
                     }
                     Hairline()
                     ToggleRow(
-                        "Smooth out packet order",
-                        "Re-order packets that arrive mixed-up across connections" +
+                        "优化数据包顺序",
+                        "重新排列通过不同网络到达的数据包" +
                             s.reorderPorts.trim().takeIf { it.isNotEmpty() }
                                 ?.let { " (UDP port${if (',' in it) "s" else ""} $it)" }.orEmpty(),
                         s.reorderEnabled, editable, last = false, onOpen = { onNavigate("reorderDetail") },
                     ) { v -> settingsVm.update { it.copy(reorderEnabled = v) } }
                     errors["reorderPorts"]?.let { Text(it, color = c.red, fontSize = 11.sp, modifier = Modifier.padding(bottom = 8.dp)) }
                     ToggleRow(
-                        "TCP boost",
-                        "Carry TCP over its own lane — " + s.hybridTcpModeEnum().name.lowercase().replaceFirstChar(Char::uppercase),
+                        "TCP 加速",
+                        "为 TCP 流量使用独立通道 — " + s.hybridTcpModeEnum().name.lowercase().replaceFirstChar(Char::uppercase),
                         s.hybridEnabled, editable, last = false, onOpen = { onNavigate("hybridDetail") },
                     ) { v -> settingsVm.update { it.copy(hybridEnabled = v) } }
                     ToggleRow(
-                        "Adjust packet size automatically",
-                        "For networks that drop large packets. The server must have PMTUD on too.",
+                        "自动调整数据包大小",
+                        "适用于会丢弃大型数据包的网络。服务器也必须启用 PMTUD。",
                         s.pmtud, editable, last = false,
                     ) { v -> settingsVm.update { it.copy(pmtud = v) } }
-                    ToggleRow("Bluetooth connections", "Allow a paired phone's internet as an extra path", s.bluetoothPathEnabled, editable, last = false) { v ->
+                    ToggleRow("蓝牙连接", "允许使用已配对手机的网络作为额外路径", s.bluetoothPathEnabled, editable, last = false) { v ->
                         // Same rule as Paths: never leave zero enabled connections.
                         if (v || s.copy(bluetoothPathEnabled = false).pathPolicyValid()) {
                             btBlocked = false
@@ -251,9 +251,9 @@ fun SettingsScreen(
                         OutlinedTextField(
                             value = s.dnsServers,
                             onValueChange = { t -> settingsVm.update { it.copy(dnsServers = t) } },
-                            label = { Text("DNS servers") },
+                            label = { Text("DNS 服务器") },
                             placeholder = { Text("8.8.8.8, 1.1.1.1") },
-                            supportingText = { Text(errors["dnsServers"] ?: "IPv4 or IPv6 addresses, comma-separated. Leave empty for the default.") },
+                            supportingText = { Text(errors["dnsServers"] ?: "输入 IPv4 或 IPv6 地址，多个地址用逗号分隔。留空则使用默认设置。") },
                             isError = errors.containsKey("dnsServers"),
                             singleLine = true,
                             enabled = editable,
@@ -269,7 +269,7 @@ fun SettingsScreen(
             Disclosure("Event log (${events.size})", logOpen) { logOpen = !logOpen }
             if (logOpen) MqCard(padding = PaddingValuesRows) {
                 Column {
-                    if (events.isEmpty()) Text("No events.", color = c.t2, fontSize = 12.sp, modifier = Modifier.padding(vertical = 11.dp))
+                    if (events.isEmpty()) Text("暂无事件。", color = c.t2, fontSize = 12.sp, modifier = Modifier.padding(vertical = 11.dp))
                     events.forEachIndexed { i, e ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(clock(e.time), color = c.t2, fontSize = 11.sp)
@@ -286,10 +286,10 @@ fun SettingsScreen(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.card)
                 .clickable(enabled = editable) { onNavigate("setup") }.padding(12.dp),
             contentAlignment = Alignment.Center,
-        ) { Text("Run setup assistant again", color = if (editable) c.accent else c.t2, fontSize = 13.sp, fontWeight = FontWeight.Medium) }
+        ) { Text("重新运行设置向导", color = if (editable) c.accent else c.t2, fontSize = 13.sp, fontWeight = FontWeight.Medium) }
 
         // Google Play's User Data policy requires a privacy policy link inside the app.
-        TextButton({ uriHandler.openUri(PRIVACY_POLICY_URL) }, Modifier.fillMaxWidth()) { Text("Privacy policy", color = c.accent, fontSize = 12.sp) }
+        TextButton({ uriHandler.openUri(PRIVACY_POLICY_URL) }, Modifier.fillMaxWidth()) { Text("隐私政策", color = c.accent, fontSize = 12.sp) }
         Text(
             "mqvpn ${runCatching { MqvpnSdk.getVersion() }.getOrDefault("—")} · MASQUE over Multipath QUIC",
             color = c.t2, fontSize = 10.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp),
@@ -298,13 +298,13 @@ fun SettingsScreen(
 }
 
 private val SPLIT_OPTIONS = listOf(
-    Triple(SplitChoice.THROUGHPUT, "Throughput", "(recommended) — by each connection’s capacity"),
-    Triple(SplitChoice.LOW_LATENCY, "Low latency", "— always pick the fastest-responding path"),
+    Triple(SplitChoice.THROUGHPUT, "高吞吐", "（推荐）— 根据每条连接的承载能力分配流量"),
+    Triple(SplitChoice.LOW_LATENCY, "低延迟", "— 始终选择响应速度最快的网络"),
     Triple(
-        SplitChoice.REDUNDANT, "Redundant",
-        "— sends UDP uploads on every connection at once, for streams that tolerate duplicates (SRT, RIST, RTP); uses more data",
+        SplitChoice.REDUNDANT, "冗余传输",
+        "— 同时通过所有连接发送 UDP 上传数据，适用于可容忍重复数据的流媒体（SRT、RIST、RTP）；会消耗更多流量",
     ),
-    Triple(SplitChoice.BACKUP, "Backup", "— backup connections stay idle until the others fail"),
+    Triple(SplitChoice.BACKUP, "备用", "— 备用连接保持空闲，直到其他连接失效"),
 )
 
 @Composable
