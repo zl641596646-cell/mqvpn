@@ -112,7 +112,7 @@ class SettingsViewModel @Inject constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (t: Throwable) {
-                _loadError.value = "Load failed: ${t.message}"
+                _loadError.value = "设置加载失败：${t.message}"
             }
         }
     }
@@ -141,7 +141,7 @@ class SettingsViewModel @Inject constructor(
             throw e
         } catch (t: Throwable) {
             lastPersisted = null
-            _saveError.value = "Save failed: ${t.message}"
+            _saveError.value = "设置保存失败：${t.message}"
         }
     }
 
@@ -194,9 +194,9 @@ class SettingsViewModel @Inject constructor(
     /** Deep link or pasted text. Trims surrounding whitespace; ignored while a prompt is showing. */
     fun offerLink(text: String) {
         if (_linkPrompt.value != null) return
-        val unusable = LinkPrompt.Rejected("This link's access key can't be used in the app")
+        val unusable = LinkPrompt.Rejected("此连接链接中的访问密钥格式暂不受应用支持")
         when (val r = linkParser.parse(text.trim())) {
-            LinkParse.Invalid -> _linkPrompt.value = LinkPrompt.Rejected("This is not a valid mqvpn link")
+            LinkParse.Invalid -> _linkPrompt.value = LinkPrompt.Rejected("这不是有效的 mqvpn 连接链接")
             LinkParse.UnusableKey -> _linkPrompt.value = unusable
             is LinkParse.Ok -> {
                 if (r.link.authKey != r.link.authKey.trim()) {
@@ -217,12 +217,12 @@ class SettingsViewModel @Inject constructor(
         val draft = _draft.value ?: return
         if (shown.busy) return
         if (!canEdit()) {
-            _linkPrompt.value = shown.copy(error = "Disconnect first")
+            _linkPrompt.value = shown.copy(error = "请先断开当前 VPN 连接")
             return
         }
         val next = draft.withLink(link)
         if (!next.isValid()) {
-            _linkPrompt.value = shown.copy(error = "Fix this in Settings first: " + next.fieldErrors().values.first())
+            _linkPrompt.value = shown.copy(error = "请先在设置中修正：" + next.fieldErrors().values.first())
             return
         }
         val before = draft
@@ -248,7 +248,7 @@ class SettingsViewModel @Inject constructor(
                 // An earlier edit still waiting to be saved was replaced in the queue by this attempt: save it again.
                 if (beforeUnsaved && before.isValid()) queue.trySend(++requestedGen to before)
                 // Fixed text: saveError interpolates an exception message.
-                _linkPrompt.value = shown.copy(busy = false, error = "Couldn't save the server. Try again.")
+                _linkPrompt.value = shown.copy(busy = false, error = "服务器配置保存失败，请重试")
             }
         }
     }
@@ -275,12 +275,12 @@ class SettingsViewModel @Inject constructor(
 }
 
 private fun DemoSettings.fieldErrors(): Map<String, String> = buildMap {
-    if (!hostValid()) put("serverAddress", "Enter a server address")
-    if (!portValid()) put("serverPort", "Port must be 1-65535")
-    if (!reorderPortsValid()) put("reorderPorts", "Enter at least one valid port")
-    if (redundantEnabled && !redundantPortsValid()) put("redundantPorts", "Enter ports as a comma-separated list (1-65535)")
-    if (!dnsServersValid()) put("dnsServers", "Enter up to ${DnsServersField.MAX_SERVERS} IPv4 or IPv6 addresses, comma-separated")
-    if (!pathPolicyValid()) put("paths", "Turn on at least one connection type")
+    if (!hostValid()) put("serverAddress", "请输入服务器地址")
+    if (!portValid()) put("serverPort", "端口必须在 1–65535 之间")
+    if (!reorderPortsValid()) put("reorderPorts", "请至少填写一个有效端口")
+    if (redundantEnabled && !redundantPortsValid()) put("redundantPorts", "请用英文逗号分隔端口，范围为 1–65535")
+    if (!dnsServersValid()) put("dnsServers", "最多填写 ${DnsServersField.MAX_SERVERS} 个 IPv4 或 IPv6 地址，并用英文逗号分隔")
+    if (!pathPolicyValid()) put("paths", "请至少启用一种网络连接方式")
 }
 
 private fun MqvpnState.isEditableState(): Boolean = when (this) {
