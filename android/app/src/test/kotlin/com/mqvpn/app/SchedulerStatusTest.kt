@@ -25,27 +25,26 @@ class SchedulerStatusTest {
     @Test
     fun `no server report but a request shows unknown`() {
         assertEquals(
-            "Server scheduler: unknown (the server does not report it)",
+            "服务器调度策略：未知（服务器未提供此信息）",
             serverSchedulerLine(info(null, Scheduler.WLB)),
         )
     }
 
     @Test
     fun `no request shows the server scheduler`() {
-        assertEquals("Server scheduler: minrtt", serverSchedulerLine(info(Scheduler.MIN_RTT, null)))
-        assertEquals("Server scheduler: wlb_udp_pin", serverSchedulerLine(info(Scheduler.WLB_UDP_PIN, null)))
+        assertEquals("服务器调度策略：最低延迟", serverSchedulerLine(info(Scheduler.MIN_RTT, null)))
+        assertEquals("服务器调度策略：UDP 固定加权负载均衡", serverSchedulerLine(info(Scheduler.WLB_UDP_PIN, null)))
     }
 
     @Test
     fun `request equal to the server scheduler shows it plainly`() {
-        assertEquals("Server scheduler: wlb", serverSchedulerLine(info(Scheduler.WLB, Scheduler.WLB)))
+        assertEquals("服务器调度策略：加权负载均衡", serverSchedulerLine(info(Scheduler.WLB, Scheduler.WLB)))
     }
 
     @Test
     fun `server backup_fec with a different request says it cannot be switched`() {
         assertEquals(
-            "Server scheduler: backup_fec (your setting wlb is not applied — " +
-                "the server's backup_fec cannot be switched)",
+            "服务器调度策略：备用前向纠错（你选择的 加权负载均衡 未生效：服务器的备用前向纠错策略不可切换）",
             serverSchedulerLine(info(Scheduler.BACKUP_FEC, Scheduler.WLB)),
         )
     }
@@ -53,8 +52,7 @@ class SchedulerStatusTest {
     @Test
     fun `other mismatch points at AllowClientScheduler`() {
         assertEquals(
-            "Server scheduler: minrtt (your setting wlb is not applied — " +
-                "check AllowClientScheduler on the server)",
+            "服务器调度策略：最低延迟（你选择的 加权负载均衡 未生效：请检查服务器是否启用了客户端调度策略）",
             serverSchedulerLine(info(Scheduler.MIN_RTT, Scheduler.WLB)),
         )
     }
