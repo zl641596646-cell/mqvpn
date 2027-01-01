@@ -18,12 +18,12 @@ data class StatusView(val title: String, val sub: String, val tone: Tone, val pu
 fun statusView(state: MqvpnState, elapsed: String?): StatusView = when (state) {
     // derive.ts:101 sub is connStep; the first step text is store.svelte.ts CONNECT_STEPS[0]
     is MqvpnState.Connecting, is MqvpnState.Reconnecting ->
-        StatusView("Connecting…", "Contacting server…", Tone.MUTED, true)
+        StatusView("正在连接…", "正在联系服务器…", Tone.MUTED, true)
     is MqvpnState.Connected ->
-        StatusView("Connected", "Protected · ${elapsed ?: fmtElapsed(0)}", Tone.OK, false)
-    is MqvpnState.Error -> StatusView("Not Connected", state.error.message, Tone.WARN, false)
+        StatusView("已连接", "流量已受保护 · ${elapsed ?: fmtElapsed(0)}", Tone.OK, false)
+    is MqvpnState.Error -> StatusView("未连接", state.error.message, Tone.WARN, false)
     MqvpnState.Disconnected -> StatusView(
-        "Not Connected", "Tap the button to connect and protect your traffic", Tone.MUTED, false,
+        "未连接", "点击按钮连接，保护你的网络流量", Tone.MUTED, false,
     )
 }
 
@@ -38,11 +38,11 @@ data class PathCardView(
 private val FIXED_TRANSPORTS = listOf(PathType.WIFI, PathType.CELLULAR, PathType.ETHERNET, PathType.BLUETOOTH)
 
 private fun PathType.cardName() = when (this) {
-    PathType.WIFI -> "Wi-Fi"
-    PathType.CELLULAR -> "Cellular"
-    PathType.ETHERNET -> "Ethernet"
-    PathType.BLUETOOTH -> "Bluetooth"
-    PathType.OTHER -> "Other"
+    PathType.WIFI -> "无线网络"
+    PathType.CELLULAR -> "移动网络"
+    PathType.ETHERNET -> "以太网"
+    PathType.BLUETOOTH -> "蓝牙"
+    PathType.OTHER -> "其他网络"
 }
 
 /** Iface names are "<type>-<n>" (NetworkMonitor.networkName); legacy prefixes kept. */
@@ -59,9 +59,9 @@ private const val PATH_STATUS_STANDBY = 3
 
 /** Unavailable sub-lines: desktop "No cable" (backend.ts:86) and the phone mock's Bluetooth line. */
 private fun PathType.unavailableSub() = when (this) {
-    PathType.ETHERNET -> "No cable"
-    PathType.BLUETOOTH -> "Not connected to a paired device"
-    else -> "Not connected"
+    PathType.ETHERNET -> "未连接网线"
+    PathType.BLUETOOTH -> "未连接已配对设备"
+    else -> "未连接"
 }
 
 fun pathCardViews(paths: List<PathInfo>, available: Set<PathType>, sample: BandwidthSample?): List<PathCardView> {
@@ -115,13 +115,13 @@ fun failoverBanner(
     val remaining = types(next, PATH_STATUS_ACTIVE, PATH_STATUS_STANDBY)
     if (remaining.isEmpty()) return null // nothing carries the traffic: the status line says the rest
     if (lost.isNotEmpty()) {
-        return BannerView("${lost.cardNames()} lost — traffic continues on ${remaining.cardNames()}.", Tone.WARN)
+        return BannerView("${lost.cardNames()} 已断开，流量正在通过 ${remaining.cardNames()} 继续传输。", Tone.WARN)
     }
     val back = (nextOk - prevOk) intersect wasActive
     if (back.isEmpty()) return current
     if (backup) return null // nothing is shared under Backup: the primary's return only clears the notice
     return BannerView(
-        "${back.cardNames()} ${if (back.size > 1) "are" else "is"} back — sharing traffic across both connections again.",
+        "${back.cardNames()} 已恢复，现已重新通过两条网络共同传输流量。",
         Tone.OK,
     )
 }
