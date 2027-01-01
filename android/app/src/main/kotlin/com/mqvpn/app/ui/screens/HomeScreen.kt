@@ -171,7 +171,7 @@ fun HomeScreen(
                     },
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Filled.PowerSettingsNew, contentDescription = if (isOn) "Disconnect" else "Connect",
+                Icon(Icons.Filled.PowerSettingsNew, contentDescription = if (isOn) "断开连接" else "连接",
                     tint = Color.White, modifier = Modifier.size(52.dp))
             }
             if (isConnecting) CircularProgressIndicator(Modifier.size(164.dp), color = c.accent, strokeWidth = 3.dp)
@@ -195,15 +195,15 @@ fun HomeScreen(
         val connected = state as? MqvpnState.Connected
         if (connected != null) {
             Row(Modifier.fillMaxWidth().padding(top = 22.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                RateTile("↓", c.accent, "Download", last?.dlBps ?: 0L, Modifier.weight(1f))
-                RateTile("↑", c.green, "Upload", last?.ulBps ?: 0L, Modifier.weight(1f))
+                RateTile("↓", c.accent, "下载", last?.dlBps ?: 0L, Modifier.weight(1f))
+                RateTile("↑", c.green, "上传", last?.ulBps ?: 0L, Modifier.weight(1f))
             }
             MqCard(Modifier.padding(top = 10.dp), PaddingValues14) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("Using $usingCount of ${cards.size} connections", color = c.text, fontSize = 12.sp,
+                        Text("正在使用 ${cards.size} 条连接中的 $usingCount 条", color = c.text, fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                        Text("Manage", color = c.accent, fontSize = 12.sp, modifier = Modifier.clickable(onClick = onManage))
+                        Text("管理", color = c.accent, fontSize = 12.sp, modifier = Modifier.clickable(onClick = onManage))
                     }
                     cards.forEach { p ->
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -222,10 +222,10 @@ fun HomeScreen(
             val applied = info.requestedScheduler != null && info.serverScheduler == info.requestedScheduler
             MqCard(Modifier.padding(top = 10.dp), PaddingValuesRows) {
                 Column {
-                    KvRow("VPN address", info.assignedIp, c, last = false)
-                    info.assignedIp6?.let { KvRow("IPv6 address", it, c, last = false) }
-                    KvRow("How traffic is split", draft?.splitChoice()?.label() ?: "—", c, last = false, tick = applied)
-                    KvRow("Ping", "${stats.srttMs} ms", c, last = false)
+                    KvRow("VPN 地址", info.assignedIp, c, last = false)
+                    info.assignedIp6?.let { KvRow("IPv6 地址", it, c, last = false) }
+                    KvRow("流量分配方式", draft?.splitChoice()?.label() ?: "—", c, last = false, tick = applied)
+                    KvRow("延迟", "${stats.srttMs} ms", c, last = false)
                     KvRow("MTU", "%,d".format(info.mtu), c, last = true)
                 }
             }
@@ -239,9 +239,9 @@ fun HomeScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
                     Icon(Icons.Filled.GppBad, null, tint = c.t2, modifier = Modifier.size(20.dp).padding(top = 1.dp))
                     Text(buildAnnotatedString {
-                        append("Your traffic is ")
-                        withStyle(SpanStyle(color = c.text, fontWeight = FontWeight.SemiBold)) { append("not encrypted") }
-                        append(" right now. Connect to protect it and combine your connections.")
+                        append("当前流量")
+                        withStyle(SpanStyle(color = c.text, fontWeight = FontWeight.SemiBold)) { append("未加密") }
+                        append("。立即连接以保护流量并 объедин合多条网络。")
                     }, color = c.t2, fontSize = 12.5.sp, lineHeight = 18.sp)
                 }
             }
@@ -250,10 +250,10 @@ fun HomeScreen(
         Spacer(Modifier.weight(1f))
         Text(
             buildAnnotatedString {
-                append("Server ")
+                append("服务器 ")
                 withStyle(SpanStyle(color = c.text, fontWeight = FontWeight.Medium)) { append(draft?.serverAddress.orEmpty()) }
                 append(" ")
-                withStyle(SpanStyle(color = c.accent)) { append("Change") }
+                withStyle(SpanStyle(color = c.accent)) { append("更改") }
             },
             color = c.t2, fontSize = 12.sp,
             modifier = Modifier.padding(top = 12.dp).clickable(onClick = onOpenSettings).padding(8.dp),
@@ -262,10 +262,10 @@ fun HomeScreen(
 }
 
 private fun SplitChoice.label() = when (this) {
-    SplitChoice.THROUGHPUT -> "Throughput"
-    SplitChoice.LOW_LATENCY -> "Low latency"
-    SplitChoice.REDUNDANT -> "Redundant"
-    SplitChoice.BACKUP -> "Backup"
+    SplitChoice.THROUGHPUT -> "高吞吐"
+    SplitChoice.LOW_LATENCY -> "低延迟"
+    SplitChoice.REDUNDANT -> "冗余传输"
+    SplitChoice.BACKUP -> "备用"
 }
 
 internal val PaddingValues14 = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
