@@ -111,6 +111,7 @@ android {
 
     buildFeatures {
         compose = true
+        resValues = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
