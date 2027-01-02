@@ -35,7 +35,12 @@ fun ReorderDetailScreen(settingsVm: SettingsViewModel, onBack: () -> Unit) {
             label = "优化方案",
             options = MqvpnConfig.ReorderProfile.entries,
             selected = d.reorderProfileEnum(),
-            displayName = { it.name.replace("_", " ") },
+            displayName = { profile ->
+                when (profile) {
+                    MqvpnConfig.ReorderProfile.CELLULAR_BOND -> "蜂窝网络优化"
+                    MqvpnConfig.ReorderProfile.FIBER_LTE -> "光纤与 LTE 优化"
+                }
+            },
             onSelect = { p -> settingsVm.update { it.copy(reorderProfile = p.name) } },
             enabled = editable,
         )
