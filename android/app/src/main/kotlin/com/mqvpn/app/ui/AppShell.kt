@@ -27,6 +27,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -144,7 +145,7 @@ private fun MainTabs(vm: MqvpnViewModel, settingsVm: SettingsViewModel, nav: Nav
                                 icon = { androidx.compose.material3.Icon(t.icon, contentDescription = t.label) },
                                 label = { Text(t.label) },
                                 alwaysShowLabel = true,
-                                colors = NavigationBarItemDefaults.colors(
+                                colors = NavigationRailItemDefaults.colors(
                                     selectedIconColor = c.accent, selectedTextColor = c.accent,
                                     unselectedIconColor = c.t2, unselectedTextColor = c.t2,
                                     indicatorColor = c.fill,
