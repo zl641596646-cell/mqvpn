@@ -34,7 +34,7 @@ if new not in s:
 # during Android resource merging, so remove exactly one source entry each.
 for resource_name in ("app_name", "notification_channel_name"):
     pattern = re.compile(
-        rf'^\\s*<string name="{resource_name}"(?:\\s+[^>]*)?>.*?</string>\\s*\\n',
+        rf'^\s*<string name="{resource_name}"(?:\s+[^>]*)?>.*?</string>\s*\n',
         re.MULTILINE,
     )
     s, count = pattern.subn("", s)
