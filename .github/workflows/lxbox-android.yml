@@ -1,3 +1,4 @@
+# Triggered integration build after merge; upstream source remains pinned below.
 name: LxBox Android integration build
 
 on:
