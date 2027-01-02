@@ -72,6 +72,79 @@ if new_title not in dart:
         raise SystemExit("Expected Flutter MaterialApp title was not found; refusing an unsafe patch.")
     main_dart.write_text(dart.replace(old_title, new_title, 1), encoding="utf-8")
 
+# Add installable product flavors to the actual L×Box Flutter app. The
+# applicationId, app label, custom scheme and notification channel are isolated
+# per flavor; applicationId also isolates app data and provider authorities.
+manifest = gradle.parent / "src" / "main" / "AndroidManifest.xml"
+manifest_text = manifest.read_text(encoding="utf-8")
+manifest_text = manifest_text.replace(
+    '<data android:scheme="lxbox"/>',
+    '<data android:scheme="${appLinkScheme}"/>',
+)
+manifest_text = manifest_text.replace(
+    'android:taskAffinity="com.leadaxe.lxbox.taildrop.clip"',
+    'android:taskAffinity="${applicationId}.taildrop.clip"',
+)
+manifest.write_text(manifest_text, encoding="utf-8")
+
+g = gradle.read_text(encoding="utf-8")
+if 'flavorDimensions += "distribution"' not in g:
+    flavor_marker = '    // ABI filter (build-size optimization). Flutter gradle plugin'
+    flavor_block = """    flavorDimensions += "distribution"
+    productFlavors {
+        create("main") {
+            dimension = "distribution"
+            manifestPlaceholders["appLinkScheme"] = "lxbox"
+            resValue("string", "app_name", "牛逼VPN")
+            resValue("string", "notification_channel_name", "牛逼VPN")
+        }
+        create("beta1") {
+            dimension = "distribution"
+            applicationIdSuffix = ".beta1"
+            versionNameSuffix = "-beta1"
+            manifestPlaceholders["appLinkScheme"] = "lxbox-beta1"
+            resValue("string", "app_name", "牛逼VPN 测试版1")
+            resValue("string", "notification_channel_name", "牛逼VPN 测试版1")
+        }
+        create("beta2") {
+            dimension = "distribution"
+            applicationIdSuffix = ".beta2"
+            versionNameSuffix = "-beta2"
+            manifestPlaceholders["appLinkScheme"] = "lxbox-beta2"
+            resValue("string", "app_name", "牛逼VPN 测试版2")
+            resValue("string", "notification_channel_name", "牛逼VPN 测试版2")
+        }
+        create("beta3") {
+            dimension = "distribution"
+            applicationIdSuffix = ".beta3"
+            versionNameSuffix = "-beta3"
+            manifestPlaceholders["appLinkScheme"] = "lxbox-beta3"
+            resValue("string", "app_name", "牛逼VPN 测试版3")
+            resValue("string", "notification_channel_name", "牛逼VPN 测试版3")
+        }
+    }
+
+"""
+    if flavor_marker not in g:
+        raise SystemExit("Could not find upstream Android flavor insertion point")
+    g = g.replace(flavor_marker, flavor_block + flavor_marker, 1)
+    gradle.write_text(g, encoding="utf-8")
+
+notification = gradle.parent / "src" / "main" / "kotlin" / "com" / "leadaxe" / "lxbox" / "vpn" / "ServiceNotification.kt"
+n = notification.read_text(encoding="utf-8")
+if 'private fun channelId(ctx: Context)' not in n:
+    n = n.replace(
+        '        private const val CHANNEL_ID = "boxvpn_vpn_channel"',
+        '        private fun channelId(ctx: Context): String = "${ctx.packageName}.boxvpn_vpn_channel"',
+    )
+    n = n.replace('                    CHANNEL_ID,', '                    channelId(ctx),')
+    n = n.replace('getNotificationChannel(CHANNEL_ID)', 'getNotificationChannel(channelId(ctx))')
+    n = n.replace('NotificationCompat.Builder(ctx, CHANNEL_ID)', 'NotificationCompat.Builder(ctx, channelId(ctx))')
+    n = n.replace('NotificationCompat.Builder(service, CHANNEL_ID)', 'NotificationCompat.Builder(service, channelId(service))')
+    if "CHANNEL_ID" in n:
+        raise SystemExit("A static notification channel reference remains; refusing partial isolation")
+    notification.write_text(n, encoding="utf-8")
+
 # Verify required app identity before building.
 if 'applicationId = "com.niubi.vpn"' not in gradle.read_text(encoding="utf-8"):
     raise SystemExit("Brand overlay did not set applicationId=com.niubi.vpn")
