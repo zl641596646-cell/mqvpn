@@ -26,36 +26,40 @@ fun ReorderDetailScreen(settingsVm: SettingsViewModel, onBack: () -> Unit) {
     val errors by settingsVm.fieldErrors.collectAsStateWithLifecycle()
     val editable by settingsVm.isEditable.collectAsStateWithLifecycle()
     val d = s ?: return
-    DetailScreen("Smooth out packet order", onBack) {
+    DetailScreen("数据包顺序优化", onBack) {
         Text(
-            "Re-orders packets that arrive mixed-up across connections, so apps see them in order. " +
-                "It only touches UDP traffic on the ports below.",
+            "对多条连接到达顺序不一致的数据包重新排序，让应用按正确顺序接收数据。此功能仅处理下方端口中的 UDP 流量。",
             color = c.t2, fontSize = 13.sp, lineHeight = 19.sp,
         )
         EnumDropdownField(
-            label = "Profile",
+            label = "优化方案",
             options = MqvpnConfig.ReorderProfile.entries,
             selected = d.reorderProfileEnum(),
-            displayName = { it.name.replace("_", " ") },
+            displayName = { profile ->
+                when (profile) {
+                    MqvpnConfig.ReorderProfile.CELLULAR_BOND -> "蜂窝网络优化"
+                    MqvpnConfig.ReorderProfile.FIBER_LTE -> "光纤与 LTE 优化"
+                }
+            },
             onSelect = { p -> settingsVm.update { it.copy(reorderProfile = p.name) } },
             enabled = editable,
         )
         OutlinedTextField(
             value = d.reorderPorts,
             onValueChange = { t -> settingsVm.update { it.copy(reorderPorts = t) } },
-            label = { Text("UDP ports") },
-            supportingText = { Text(errors["reorderPorts"] ?: "Comma-separated, e.g. 443") },
+            label = { Text("UDP 端口") },
+            supportingText = { Text(errors["reorderPorts"] ?: "使用英文逗号分隔，例如：443") },
             isError = errors.containsKey("reorderPorts"),
             singleLine = true,
             enabled = editable,
             modifier = Modifier.fillMaxWidth(),
         )
         if (d.distinctValidPortCount() > DemoSettings.MAX_REORDER_PORTS) {
-            Text("Only the first ${DemoSettings.MAX_REORDER_PORTS} ports take effect", color = WarningColor, fontSize = 12.sp)
+            Text("仅前 ${DemoSettings.MAX_REORDER_PORTS} 个端口会生效", color = WarningColor, fontSize = 12.sp)
         }
         val invalid = d.invalidPortTokens()
         if (invalid.isNotEmpty()) {
-            Text("Invalid ports ignored: " + invalid.joinToString(", "), color = WarningColor, fontSize = 12.sp)
+            Text("以下无效端口已忽略：" + invalid.joinToString(", "), color = WarningColor, fontSize = 12.sp)
         }
     }
 }

@@ -209,7 +209,7 @@ class MqvpnViewModelTest {
 
         pathsFlow.value = listOf(p("cellular-2"))
         runCurrent()
-        assertEquals("Wi-Fi lost — traffic continues on Cellular.", viewModel.banner.value?.text)
+        assertEquals("Wi-Fi连接中断，流量已切换至移动网络。", viewModel.banner.value?.text)
 
         pathsFlow.value = listOf(p("wifi-1"), p("cellular-2"))
         runCurrent()
@@ -276,7 +276,7 @@ class MqvpnViewModelTest {
         viewModel.connect(testSettings)
         advanceUntilIdle()
 
-        assertEquals("Connect failed: boom", viewModel.connectError.value)
+        assertEquals("连接失败：boom", viewModel.connectError.value)
         assertEquals(false, viewModel.connectPending.value)
 
         every { mockManager.connect(any(), any()) } returns Unit
@@ -461,7 +461,7 @@ class MqvpnViewModelTest {
         advanceUntilIdle()
 
         assertFalse(gate.requested.value)
-        assertEquals("Connect failed: boom", viewModel.connectError.value)
+        assertEquals("连接失败：boom", viewModel.connectError.value)
     }
 
     @Test
@@ -492,7 +492,7 @@ class MqvpnViewModelTest {
         advanceUntilIdle()
 
         assertFalse(gate.requested.value)
-        assertTrue(viewModel.connectError.value!!.startsWith("Connect failed"))
+        assertTrue(viewModel.connectError.value!!.startsWith("连接失败："))
         verify(exactly = 0) { mockManager.connect(any(), any()) }
     }
 }

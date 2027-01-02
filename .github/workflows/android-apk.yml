@@ -7,12 +7,26 @@ on:
     paths:
       - 'android/**'
       - 'scripts/build_android.sh'
+      - 'CMakeLists.txt'
+      - 'src/**'
+      - 'include/**'
+      - 'third_party/**'
+      - '.github/workflows/android-apk.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'scripts/build_android.sh'
+      - 'CMakeLists.txt'
+      - 'src/**'
+      - 'include/**'
+      - 'third_party/**'
       - '.github/workflows/android-apk.yml'
 
-# Keep only the newest build for a branch; stale queued APK builds are cancelled.
+# Serialize APK builds without cancelling an in-progress verification.
 concurrency:
   group: android-apk-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -21,6 +35,15 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Build one installable app at a time. Expand to beta flavors only
+          # after the production identity passes the full validation gate.
+          - flavor: production
+            app_id: com.niubi.vpn
+            label: 牛逼VPN
     steps:
       - uses: actions/checkout@v7
         with:
@@ -82,12 +105,37 @@ jobs:
 
       - name: Build Android APK
         working-directory: android
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace -Pandroid.builder.sdkDownload=false
+        run: |
+          case "${{ matrix.flavor }}" in
+            production) TASK=Production ;;
+            beta1) TASK=Beta1 ;;
+            beta2) TASK=Beta2 ;;
+            beta3) TASK=Beta3 ;;
+          esac
+          ./gradlew ":app:assemble${TASK}Debug" --no-daemon --stacktrace -Pandroid.builder.sdkDownload=false
+
+      - name: Verify APK identity and VPN service
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          EXPECTED_APP_ID: ${{ matrix.app_id }}
+          EXPECTED_LABEL: ${{ matrix.label }}
+        run: |
+          APK="android/app/build/outputs/apk/$FLAVOR/debug/app-$FLAVOR-debug.apk"
+          test -s "$APK"
+          APP_ID="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$APK")"
+          test "$APP_ID" = "$EXPECTED_APP_ID"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n1)"
+          "$AAPT" dump badging "$APK" | grep -F "application-label:'$EXPECTED_LABEL'"
+          MANIFEST="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$APK")"
+          echo "$MANIFEST" | grep -q 'android.net.VpnService'
+          if [ "$FLAVOR" = production ]; then SCHEME=mqvpn; else SCHEME="mqvpn-$FLAVOR"; fi
+          echo "$MANIFEST" | grep -F "android:scheme=\"$SCHEME\""
+          echo "Verified $FLAVOR APK: $APP_ID"
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: mqvpn-android-chinese-arm64-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: niubi-vpn-${{ matrix.flavor }}-arm64-debug
+          path: android/app/build/outputs/apk/${{ matrix.flavor }}/debug/app-${{ matrix.flavor }}-debug.apk
           if-no-files-found: error
           retention-days: 14

@@ -23,19 +23,17 @@ fun RedundantDetailScreen(settingsVm: SettingsViewModel, onBack: () -> Unit) {
     val errors by settingsVm.fieldErrors.collectAsStateWithLifecycle()
     val editable by settingsVm.isEditable.collectAsStateWithLifecycle()
     val d = s ?: return
-    DetailScreen("Redundant", onBack) {
+    DetailScreen("冗余传输", onBack) {
         Text(
-            "Sends copies of UDP packets over more than one connection at once, which helps live streams " +
-                "keep going when a connection drops. Uses up to twice the data with two connections, " +
-                "three times with three.",
+            "通过多条网络连接同时发送 UDP 数据包副本，在某条连接中断时帮助直播等实时业务保持运行。使用两条连接时流量最多约为两倍，三条连接时最多约为三倍。",
             color = c.t2, fontSize = 13.sp, lineHeight = 19.sp,
         )
         OutlinedTextField(
             value = d.redundantPorts,
             onValueChange = { t -> settingsVm.update { it.copy(redundantPorts = t) } },
-            label = { Text("UDP ports") },
+            label = { Text("UDP 端口") },
             supportingText = {
-                Text(errors["redundantPorts"] ?: "Leave empty to copy all UDP. Up to ${DemoSettings.MAX_REDUNDANT_PORTS} ports, comma-separated.")
+                Text(errors["redundantPorts"] ?: "留空表示复制所有 UDP 流量。最多填写 ${DemoSettings.MAX_REDUNDANT_PORTS} 个端口，使用英文逗号分隔。")
             },
             isError = errors.containsKey("redundantPorts"),
             singleLine = true,

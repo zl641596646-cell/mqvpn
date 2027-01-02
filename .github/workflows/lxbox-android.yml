@@ -9,6 +9,7 @@ on:
       - 'upstream/LxBox'
       - '.github/workflows/lxbox-android.yml'
       - 'scripts/brand-lxbox.sh'
+      - 'scripts/verify-lxbox-apk.py'
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -17,18 +18,28 @@ on:
       - 'upstream/LxBox'
       - '.github/workflows/lxbox-android.yml'
       - 'scripts/brand-lxbox.sh'
+      - 'scripts/verify-lxbox-apk.py'
 
 permissions:
   contents: read
 
 concurrency:
   group: lxbox-android-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build-android:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Validate only the production app first; beta builds stay disabled
+          # until the main package passes the full validation gate.
+          - flavor: production
+            app_id: com.niubi.vpn
+            label: 牛逼VPN
     steps:
       - name: Checkout with pinned upstream source
         uses: actions/checkout@v7
@@ -77,16 +88,55 @@ jobs:
         working-directory: upstream/LxBox/app
         run: flutter pub get
 
+      - name: Run Android TV and D-pad regression tests
+        working-directory: upstream/LxBox/app
+        run: >-
+          flutter test
+          test/services/allow_rotation_tv_test.dart
+          test/screens/app_picker_tv_scroll_test.dart
+          test/widgets/dpad_radio_group_test.dart
+          test/widgets/dpad_text_field_exit_test.dart
+          test/widgets/dpad_traversal_test.dart
+
       - name: Build Android ARM64 debug APK
         working-directory: upstream/LxBox/app
         env:
           LXBOX_ABI_FILTER: arm64-v8a
-        run: flutter build apk --debug --target-platform android-arm64
+        run: flutter build apk --debug --flavor ${{ matrix.flavor }} --target-platform android-arm64
+
+      - name: Verify APK package, VPN service, ARM64 core and Chinese UI
+        run: >-
+          python3 scripts/verify-lxbox-apk.py
+          --apk upstream/LxBox/app/build/app/outputs/flutter-apk/app-${{ matrix.flavor }}-debug.apk
+          --expected-package ${{ matrix.app_id }}
+
+      - name: Verify branded package and Android TV support
+        working-directory: upstream/LxBox/app
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          EXPECTED_APP_ID: ${{ matrix.app_id }}
+          EXPECTED_LABEL: ${{ matrix.label }}
+        shell: bash
+        run: |
+          APK="build/app/outputs/flutter-apk/app-$FLAVOR-debug.apk"
+          test -s "$APK"
+          APP_ID="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$APK")"
+          test "$APP_ID" = "$EXPECTED_APP_ID"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n1)"
+          "$AAPT" dump badging "$APK" | grep -F "application-label:'$EXPECTED_LABEL'"
+          MANIFEST="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$APK")"
+          echo "$MANIFEST" | grep -q 'LEANBACK_LAUNCHER'
+          if [ "$FLAVOR" = production ]; then SCHEME=lxbox; else SCHEME="lxbox-$FLAVOR"; fi
+          echo "$MANIFEST" | grep -F "android:scheme=\"$SCHEME\""
+          test -s android/app/src/main/res/drawable-xhdpi/tv_banner.png
+          test -s android/app/src/main/res/drawable-xxxhdpi/tv_banner.png
+          grep -q "title: '牛逼VPN'" lib/main.dart
+          echo "Verified $FLAVOR: $APP_ID; TV launcher/banner and Chinese brand."
 
       - name: Upload integration APK
         uses: actions/upload-artifact@v7
         with:
-          name: lxbox-integration-arm64-debug
-          path: upstream/LxBox/app/build/app/outputs/flutter-apk/app-debug.apk
+          name: niubi-vpn-${{ matrix.flavor }}-arm64-debug
+          path: upstream/LxBox/app/build/app/outputs/flutter-apk/app-${{ matrix.flavor }}-debug.apk
           if-no-files-found: error
           retention-days: 14

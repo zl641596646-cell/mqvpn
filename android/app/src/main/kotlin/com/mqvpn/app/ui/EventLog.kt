@@ -24,18 +24,27 @@ data class LogEvent(val time: Long, val kind: Kind) {
     }
 }
 
-private val PATH_STATUS_NAMES = mapOf(0 to "Pending", 1 to "Active", 2 to "Degraded", 3 to "Standby", 4 to "Closed")
+private val PATH_STATUS_NAMES = mapOf(0 to "等待中", 1 to "已连接", 2 to "连接质量下降", 3 to "备用", 4 to "已关闭")
 
-internal fun pathStatusName(status: Int): String = PATH_STATUS_NAMES[status] ?: "Unknown"
+internal fun pathStatusName(status: Int): String = PATH_STATUS_NAMES[status] ?: "未知"
 
 /** Plain-text rendering of one [LogEvent.Kind], shared by the Settings event log rows. */
 internal fun eventText(kind: LogEvent.Kind): String = when (kind) {
-    is LogEvent.Kind.CoreState -> "core → ${kind.label}"
-    is LogEvent.Kind.PathAdded -> "${kind.iface} added (${pathStatusName(kind.status)})"
-    is LogEvent.Kind.PathRemoved -> "${kind.iface} removed"
-    is LogEvent.Kind.PathStatus -> "${kind.iface}: ${pathStatusName(kind.from)} → ${pathStatusName(kind.to)}"
-    is LogEvent.Kind.Error -> "error: ${kind.message}"
-    is LogEvent.Kind.Reconnecting -> "reconnecting in ${kind.delaySec}s"
+    is LogEvent.Kind.CoreState -> "核心状态：${coreStateLabel(kind.label)}"
+    is LogEvent.Kind.PathAdded -> "${kind.iface} 已添加（${pathStatusName(kind.status)}）"
+    is LogEvent.Kind.PathRemoved -> "${kind.iface} 已移除"
+    is LogEvent.Kind.PathStatus -> "${kind.iface}：${pathStatusName(kind.from)} → ${pathStatusName(kind.to)}"
+    is LogEvent.Kind.Error -> "错误：${kind.message}"
+    is LogEvent.Kind.Reconnecting -> "${kind.delaySec} 秒后重新连接"
+}
+
+private fun coreStateLabel(state: String): String = when (state) {
+    "Disconnected" -> "未连接"
+    "Connecting" -> "连接中"
+    "Connected" -> "已连接"
+    "Reconnecting" -> "重新连接中"
+    "Error" -> "连接错误"
+    else -> state
 }
 
 /**

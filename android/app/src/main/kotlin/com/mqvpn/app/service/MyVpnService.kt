@@ -20,6 +20,9 @@ import com.mqvpn.sdk.core.model.TunnelInfo
 
 class MyVpnService : MqvpnVpnService() {
 
+    private val notificationChannelId: String
+        get() = getString(R.string.notification_channel_id)
+
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
@@ -33,7 +36,7 @@ class MyVpnService : MqvpnVpnService() {
 
         startForeground(
             NOTIFICATION_ID,
-            buildNotification("Connecting..."),
+            buildNotification(getString(R.string.notification_connecting)),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
         )
 
@@ -43,7 +46,7 @@ class MyVpnService : MqvpnVpnService() {
 
     override fun onCreateTun(info: TunnelInfo, config: MqvpnConfig): ParcelFileDescriptor {
         val builder = Builder()
-            .setSession("mqvpn")
+            .setSession(getString(R.string.app_name))
             .addAddress(info.assignedIp, info.prefix)
             .setMtu(info.mtu)
 
@@ -66,9 +69,9 @@ class MyVpnService : MqvpnVpnService() {
     override fun onVpnStateChanged(newState: MqvpnState) {
         when (newState) {
             is MqvpnState.Connected ->
-                updateNotification("Connected: ${newState.tunnelInfo.assignedIp}")
+                updateNotification(getString(R.string.notification_connected, newState.tunnelInfo.assignedIp))
             is MqvpnState.Reconnecting ->
-                updateNotification("Reconnecting...")
+                updateNotification(getString(R.string.notification_reconnecting))
             // Both terminal states remove the notification (the app UI shows
             // the error). cancel() too: a notification re-posted via notify()
             // can survive stopForeground (seen on Android 16).
@@ -92,14 +95,14 @@ class MyVpnService : MqvpnVpnService() {
     }
 
     override fun onReconnectScheduled(delaySec: Int) {
-        updateNotification("Reconnecting in ${delaySec}s...")
+        updateNotification(getString(R.string.notification_reconnect_scheduled, delaySec))
     }
 
     // --- Notifications ---
 
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
-            CHANNEL_ID,
+            notificationChannelId,
             getString(R.string.notification_channel_name),
             NotificationManager.IMPORTANCE_LOW,
         )
@@ -107,7 +110,7 @@ class MyVpnService : MqvpnVpnService() {
     }
 
     private fun buildNotification(text: String): Notification {
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        return NotificationCompat.Builder(this, notificationChannelId)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_vpn)
@@ -129,7 +132,6 @@ class MyVpnService : MqvpnVpnService() {
             config.killSwitch || config.dnsServers.any { ':' in it }
 
         private const val TAG = "MqvpnService"
-        private const val CHANNEL_ID = "mqvpn_vpn"
         private const val NOTIFICATION_ID = 1
     }
 }

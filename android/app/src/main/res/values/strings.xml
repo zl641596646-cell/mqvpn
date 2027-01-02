@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">mqvpn</string>
-    <string name="notification_channel_name">mqvpn VPN</string>
+    <!-- app_name and notification_channel_name are generated per product flavor. -->
+    <string name="notification_connecting">正在连接…</string>
+    <string name="notification_connected">已连接：%1$s</string>
+    <string name="notification_reconnecting">正在重新连接…</string>
+    <string name="notification_reconnect_scheduled">%1$d 秒后重新连接…</string>
 </resources>

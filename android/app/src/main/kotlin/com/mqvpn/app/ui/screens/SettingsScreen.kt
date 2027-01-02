@@ -107,6 +107,28 @@ fun SettingsScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text("设置", color = c.text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+
+        Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            SectionLabel("谷歌商店")
+            MqCard(padding = PaddingValuesRows) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        "连接牛逼VPN后，点击下方入口下载 Google Play 商店安装包。",
+                        color = c.t2, fontSize = 12.sp, lineHeight = 18.sp,
+                    )
+                    TextButton(
+                        { uriHandler.openUri("https://google-play.en.uptodown.com/android") },
+                        Modifier.fillMaxWidth(),
+                    ) {
+                        Text("下载 Google Play 商店", color = c.accent, fontSize = 14.sp)
+                    }
+                    Text(
+                        "下载页面由第三方应用分发平台提供；安装前请确认设备兼容 Google 服务。",
+                        color = c.t2, fontSize = 10.5.sp, lineHeight = 16.sp,
+                    )
+                }
+            }
+        }
         if (!editable) Text("请先断开连接，再修改设置。", color = c.t2, fontSize = 12.5.sp, lineHeight = 19.sp)
         saveError?.let { Text(it, color = c.red, fontSize = 12.sp) }
 

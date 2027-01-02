@@ -7,7 +7,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,6 +25,9 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -56,10 +61,10 @@ import com.mqvpn.app.ui.screens.StatsScreen
 import com.mqvpn.app.ui.theme.LocalMqColors
 
 enum class Tab(val label: String, val icon: ImageVector) {
-    HOME("Home", Icons.Filled.Home),
-    PATHS("Paths", Icons.Filled.Menu),
-    STATS("Stats", Icons.Filled.BarChart),
-    SETTINGS("Settings", Icons.Filled.Settings),
+    HOME("首页", Icons.Filled.Home),
+    PATHS("网络", Icons.Filled.Menu),
+    STATS("统计", Icons.Filled.BarChart),
+    SETTINGS("设置", Icons.Filled.Settings),
 }
 
 fun startDestination(settings: DemoSettings): String =
@@ -104,42 +109,68 @@ fun AppShell(vm: MqvpnViewModel, settingsVm: SettingsViewModel, nav: NavHostCont
 private fun MainTabs(vm: MqvpnViewModel, settingsVm: SettingsViewModel, nav: NavHostController) {
     val c = LocalMqColors.current
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
-    Scaffold(
-        containerColor = c.win,
-        bottomBar = {
-            NavigationBar(containerColor = c.card) {
-                Tab.entries.forEach { t ->
-                    NavigationBarItem(
-                        selected = tab == t,
-                        onClick = { tab = t },
-                        icon = { androidx.compose.material3.Icon(t.icon, contentDescription = t.label) },
-                        label = { Text(t.label) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = c.accent, selectedTextColor = c.accent,
-                            unselectedIconColor = c.t2, unselectedTextColor = c.t2,
-                            indicatorColor = c.fill,
-                        ),
-                    )
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // A side rail is easier to read and operate with a TV remote on wide screens.
+        val wideLayout = maxWidth >= 600.dp
+        Scaffold(
+            containerColor = c.win,
+            bottomBar = {
+                if (!wideLayout) {
+                    NavigationBar(containerColor = c.card) {
+                        Tab.entries.forEach { t ->
+                            NavigationBarItem(
+                                selected = tab == t,
+                                onClick = { tab = t },
+                                icon = { androidx.compose.material3.Icon(t.icon, contentDescription = t.label) },
+                                label = { Text(t.label) },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = c.accent, selectedTextColor = c.accent,
+                                    unselectedIconColor = c.t2, unselectedTextColor = c.t2,
+                                    indicatorColor = c.fill,
+                                ),
+                            )
+                        }
+                    }
                 }
-            }
-        },
-    ) { pad ->
-        val banner by vm.banner.collectAsState()
-        Column(Modifier.padding(pad)) {
-            banner?.let { b ->
-                Text(
-                    b.text, color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, lineHeight = 18.sp,
-                    modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp)
-                        .clip(RoundedCornerShape(10.dp)).background(if (b.tone == Tone.OK) c.green else c.orange)
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-                )
-            }
-            val m = Modifier.weight(1f)
-            when (tab) {
-                Tab.HOME -> HomeScreen(vm, settingsVm, { tab = Tab.PATHS }, { tab = Tab.SETTINGS }, m)
-                Tab.PATHS -> PathsScreen(vm, settingsVm, m)
-                Tab.STATS -> StatsScreen(vm, settingsVm, { tab = Tab.HOME }, m)
-                Tab.SETTINGS -> SettingsScreen(vm, settingsVm, { nav.navigate(it) }, { tab = Tab.PATHS }, m)
+            },
+        ) { pad ->
+            val banner by vm.banner.collectAsState()
+            Row(Modifier.fillMaxSize().padding(pad)) {
+                if (wideLayout) {
+                    NavigationRail(containerColor = c.card) {
+                        Tab.entries.forEach { t ->
+                            NavigationRailItem(
+                                selected = tab == t,
+                                onClick = { tab = t },
+                                icon = { androidx.compose.material3.Icon(t.icon, contentDescription = t.label) },
+                                label = { Text(t.label) },
+                                alwaysShowLabel = true,
+                                colors = NavigationRailItemDefaults.colors(
+                                    selectedIconColor = c.accent, selectedTextColor = c.accent,
+                                    unselectedIconColor = c.t2, unselectedTextColor = c.t2,
+                                    indicatorColor = c.fill,
+                                ),
+                            )
+                        }
+                    }
+                }
+                Column(Modifier.weight(1f).fillMaxSize()) {
+                    banner?.let { b ->
+                        Text(
+                            b.text, color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.Medium, lineHeight = 18.sp,
+                            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp)
+                                .clip(RoundedCornerShape(10.dp)).background(if (b.tone == Tone.OK) c.green else c.orange)
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                        )
+                    }
+                    val m = Modifier.weight(1f)
+                    when (tab) {
+                        Tab.HOME -> HomeScreen(vm, settingsVm, { tab = Tab.PATHS }, { tab = Tab.SETTINGS }, m)
+                        Tab.PATHS -> PathsScreen(vm, settingsVm, m)
+                        Tab.STATS -> StatsScreen(vm, settingsVm, { tab = Tab.HOME }, m)
+                        Tab.SETTINGS -> SettingsScreen(vm, settingsVm, { nav.navigate(it) }, { tab = Tab.PATHS }, m)
+                    }
+                }
             }
         }
     }
@@ -155,7 +186,7 @@ private fun LoadErrorScreen(message: String, onRetry: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Couldn't load your settings", color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text("无法读取设置", color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Text(
             message, color = c.t2, fontSize = 13.sp, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
@@ -163,6 +194,6 @@ private fun LoadErrorScreen(message: String, onRetry: () -> Unit) {
         Button(
             onRetry, shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = Color.White),
-        ) { Text("Try again", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+        ) { Text("重试", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
     }
 }

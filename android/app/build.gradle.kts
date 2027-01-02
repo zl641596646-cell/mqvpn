@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.mqvpn.app"
+        applicationId = "com.niubi.vpn"
         minSdk = 26
         targetSdk = 36
         versionCode = 53
@@ -38,6 +38,46 @@ android {
         // UnsatisfiedLinkError on those ABIs (no .so packaged).
         ndk {
             abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    // Separate identities let test builds coexist with the production app.
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("production") {
+            dimension = "distribution"
+            manifestPlaceholders["mqvpnScheme"] = "mqvpn"
+            resValue("string", "app_name", "牛逼VPN")
+            resValue("string", "notification_channel_name", "牛逼VPN")
+            resValue("string", "app_link_scheme", "mqvpn")
+            resValue("string", "notification_channel_id", "mqvpn_vpn")
+        }
+        create("beta1") {
+            dimension = "distribution"
+            applicationIdSuffix = ".beta1"
+            manifestPlaceholders["mqvpnScheme"] = "mqvpn-beta1"
+            resValue("string", "app_name", "牛逼VPN 测试版1")
+            resValue("string", "notification_channel_name", "牛逼VPN 测试版1")
+            resValue("string", "app_link_scheme", "mqvpn-beta1")
+            resValue("string", "notification_channel_id", "mqvpn_vpn_beta1")
+        }
+        create("beta2") {
+            dimension = "distribution"
+            applicationIdSuffix = ".beta2"
+            manifestPlaceholders["mqvpnScheme"] = "mqvpn-beta2"
+            resValue("string", "app_name", "牛逼VPN 测试版2")
+            resValue("string", "notification_channel_name", "牛逼VPN 测试版2")
+            resValue("string", "app_link_scheme", "mqvpn-beta2")
+            resValue("string", "notification_channel_id", "mqvpn_vpn_beta2")
+        }
+        create("beta3") {
+            dimension = "distribution"
+            applicationIdSuffix = ".beta3"
+            manifestPlaceholders["mqvpnScheme"] = "mqvpn-beta3"
+            resValue("string", "app_name", "牛逼VPN 测试版3")
+            resValue("string", "notification_channel_name", "牛逼VPN 测试版3")
+            resValue("string", "app_link_scheme", "mqvpn-beta3")
+            resValue("string", "notification_channel_id", "mqvpn_vpn_beta3")
         }
     }
 
@@ -62,7 +102,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Shrink Kotlin/Compose/Hilt bytecode and unused Android resources
+            // only for release builds. Debug builds remain easy to inspect.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             if (haveSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
@@ -71,6 +115,7 @@ android {
 
     buildFeatures {
         compose = true
+        resValues = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11

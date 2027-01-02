@@ -18,12 +18,12 @@ data class StatusView(val title: String, val sub: String, val tone: Tone, val pu
 fun statusView(state: MqvpnState, elapsed: String?): StatusView = when (state) {
     // derive.ts:101 sub is connStep; the first step text is store.svelte.ts CONNECT_STEPS[0]
     is MqvpnState.Connecting, is MqvpnState.Reconnecting ->
-        StatusView("Connecting…", "Contacting server…", Tone.MUTED, true)
+        StatusView("连接中…", "正在联系服务器…", Tone.MUTED, true)
     is MqvpnState.Connected ->
-        StatusView("Connected", "Protected · ${elapsed ?: fmtElapsed(0)}", Tone.OK, false)
-    is MqvpnState.Error -> StatusView("Not Connected", state.error.message, Tone.WARN, false)
+        StatusView("已连接", "流量保护中 · ${elapsed ?: fmtElapsed(0)}", Tone.OK, false)
+    is MqvpnState.Error -> StatusView("连接失败", state.error.message, Tone.WARN, false)
     MqvpnState.Disconnected -> StatusView(
-        "Not Connected", "Tap the button to connect and protect your traffic", Tone.MUTED, false,
+        "未连接", "点击连接按钮以保护网络流量", Tone.MUTED, false,
     )
 }
 
@@ -39,10 +39,10 @@ private val FIXED_TRANSPORTS = listOf(PathType.WIFI, PathType.CELLULAR, PathType
 
 private fun PathType.cardName() = when (this) {
     PathType.WIFI -> "Wi-Fi"
-    PathType.CELLULAR -> "Cellular"
-    PathType.ETHERNET -> "Ethernet"
-    PathType.BLUETOOTH -> "Bluetooth"
-    PathType.OTHER -> "Other"
+    PathType.CELLULAR -> "移动网络"
+    PathType.ETHERNET -> "以太网"
+    PathType.BLUETOOTH -> "蓝牙"
+    PathType.OTHER -> "其他网络"
 }
 
 /** Iface names are "<type>-<n>" (NetworkMonitor.networkName); legacy prefixes kept. */
@@ -59,9 +59,9 @@ private const val PATH_STATUS_STANDBY = 3
 
 /** Unavailable sub-lines: desktop "No cable" (backend.ts:86) and the phone mock's Bluetooth line. */
 private fun PathType.unavailableSub() = when (this) {
-    PathType.ETHERNET -> "No cable"
-    PathType.BLUETOOTH -> "Not connected to a paired device"
-    else -> "Not connected"
+    PathType.ETHERNET -> "未连接网线"
+    PathType.BLUETOOTH -> "未连接已配对的设备"
+    else -> "未连接"
 }
 
 fun pathCardViews(paths: List<PathInfo>, available: Set<PathType>, sample: BandwidthSample?): List<PathCardView> {
@@ -80,8 +80,8 @@ fun pathCardViews(paths: List<PathInfo>, available: Set<PathType>, sample: Bandw
             name = t.cardName(),
             sub = when {
                 !avail -> t.unavailableSub()
-                t == PathType.CELLULAR -> "May use mobile data"
-                else -> mine.firstOrNull()?.iface ?: "Ready"
+                t == PathType.CELLULAR -> "可能使用移动数据流量"
+                else -> mine.firstOrNull()?.iface ?: "就绪"
             },
             type = t,
             available = avail,
@@ -96,7 +96,7 @@ fun pathCardViews(paths: List<PathInfo>, available: Set<PathType>, sample: Bandw
 /** The notice above every tab. WARN stays until the paths change again; OK goes away by itself. */
 data class BannerView(val text: String, val tone: Tone)
 
-private fun Set<PathType>.cardNames() = PathType.entries.filter { it in this }.joinToString(" and ") { it.cardName() }
+private fun Set<PathType>.cardNames() = PathType.entries.filter { it in this }.joinToString("、") { it.cardName() }
 
 /**
  * Desktop derive.ts failoverBanner: the banner after the paths went from [prev] to [next].
@@ -115,13 +115,13 @@ fun failoverBanner(
     val remaining = types(next, PATH_STATUS_ACTIVE, PATH_STATUS_STANDBY)
     if (remaining.isEmpty()) return null // nothing carries the traffic: the status line says the rest
     if (lost.isNotEmpty()) {
-        return BannerView("${lost.cardNames()} lost — traffic continues on ${remaining.cardNames()}.", Tone.WARN)
+        return BannerView("${lost.cardNames()}连接中断，流量已切换至${remaining.cardNames()}。", Tone.WARN)
     }
     val back = (nextOk - prevOk) intersect wasActive
     if (back.isEmpty()) return current
     if (backup) return null // nothing is shared under Backup: the primary's return only clears the notice
     return BannerView(
-        "${back.cardNames()} ${if (back.size > 1) "are" else "is"} back — sharing traffic across both connections again.",
+        "${back.cardNames()}已恢复，网络流量重新通过两条连接分担。",
         Tone.OK,
     )
 }

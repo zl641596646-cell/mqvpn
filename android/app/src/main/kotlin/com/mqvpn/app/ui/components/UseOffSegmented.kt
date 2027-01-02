@@ -27,7 +27,7 @@ import com.mqvpn.app.ui.theme.LocalMqColors
 /** Use / Off segmented control (desktop Segmented.svelte), shared by Setup and Paths. */
 @Composable
 fun UseOffSegmented(use: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) =
-    Segmented(listOf("Use" to true, "Off" to false), use, enabled, onChange)
+    Segmented(listOf("启用" to true, "关闭" to false), use, enabled, onChange)
 
 @Composable
 fun <T> Segmented(options: List<Pair<String, T>>, value: T, enabled: Boolean = true, onChange: (T) -> Unit) {
