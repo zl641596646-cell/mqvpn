@@ -1,3 +1,11 @@
+[submodule "third_party/xquic"]
+	path = third_party/xquic
+	url = https://github.com/mqvpn/xquic.git
+	branch = mqvpn-main
+[submodule "third_party/lwip"]
+	path = third_party/lwip
+	url = https://github.com/mqvpn/heiher-lwip.git
+	branch = mqvpn-main
 [submodule "upstream/LxBox"]
 	path = upstream/LxBox
 	url = https://github.com/Leadaxe/LxBox.git
