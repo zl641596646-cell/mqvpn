@@ -11,6 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
+import com.mqvpn.app.R
 import com.mqvpn.app.ui.theme.MqvpnTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -20,8 +21,11 @@ class MainActivity : ComponentActivity() {
 
     // Returns the mqvpn:// link carried by a VIEW intent and replaces the activity's own
     // intent, so a later recreation cannot read the link again.
+    private val linkScheme: String
+        get() = getString(R.string.app_link_scheme)
+
     private fun takeLink(i: Intent?): String? {
-        if (i?.action != Intent.ACTION_VIEW || i.data?.scheme != "mqvpn") return null
+        if (i?.action != Intent.ACTION_VIEW || i.data?.scheme != linkScheme) return null
         setIntent(Intent(Intent.ACTION_MAIN))
         return i.dataString
     }
