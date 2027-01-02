@@ -44,7 +44,7 @@ android {
     // Separate identities let test builds coexist with the production app.
     flavorDimensions += "distribution"
     productFlavors {
-        create("main") {
+        create("production") {
             dimension = "distribution"
             manifestPlaceholders["mqvpnScheme"] = "mqvpn"
             resValue("string", "app_name", "牛逼VPN")
