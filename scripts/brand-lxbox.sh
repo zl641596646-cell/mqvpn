@@ -38,7 +38,7 @@ if zh.exists():
     text = zh.read_text(encoding="utf-8")
     zh.write_text(text.replace("L×Box", "牛逼VPN"), encoding="utf-8")
 
-ui = Path(sys.argv[1]).parents[4] / "assets" / "l10n" / "zh" / "ui.json"
+ui = Path(sys.argv[1]).parents[6] / "assets" / "l10n" / "zh" / "ui.json"
 if ui.exists():
     import json
     data = json.loads(ui.read_text(encoding="utf-8"))
@@ -54,7 +54,7 @@ if ui.exists():
     for entry in data.values():
         if isinstance(entry, dict) and "value" in entry:
             entry["value"] = brand_values(entry["value"])
-    ui.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    ui.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 print("Brand overlay applied: 牛逼VPN / com.niubi.vpn; Chinese UI labels updated")
 PY
