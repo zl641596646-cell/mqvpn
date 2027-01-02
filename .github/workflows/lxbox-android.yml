@@ -7,6 +7,8 @@ on:
     paths:
       - '.gitmodules'
       - 'upstream/LxBox'
+      - '.github/workflows/lxbox-android.yml'
+      - 'scripts/brand-lxbox.sh'
 
 permissions:
   contents: read
@@ -42,11 +44,16 @@ jobs:
       - name: Install Android SDK Platform 37
         run: yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" > /dev/null
 
+      - name: Read upstream Flutter version pin
+        id: flutter_pin
+        working-directory: upstream/LxBox/app
+        run: echo "version=$(tr -d '[:space:]' < android/flutter.version)" >> "$GITHUB_OUTPUT"
+
       - name: Set up Flutter
         uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc
         with:
           channel: stable
-          flutter-version: '3.47.1'
+          flutter-version: ${{ steps.flutter_pin.outputs.version }}
           cache: true
 
       - name: Fetch pinned sing-box-lx core
