@@ -35,6 +35,22 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - flavor: main
+            app_id: com.niubi.vpn
+            label: 牛逼VPN
+          - flavor: beta1
+            app_id: com.niubi.vpn.beta1
+            label: 牛逼VPN 测试版1
+          - flavor: beta2
+            app_id: com.niubi.vpn.beta2
+            label: 牛逼VPN 测试版2
+          - flavor: beta3
+            app_id: com.niubi.vpn.beta3
+            label: 牛逼VPN 测试版3
     steps:
       - uses: actions/checkout@v7
         with:
@@ -96,22 +112,37 @@ jobs:
 
       - name: Build Android APK
         working-directory: android
-        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace -Pandroid.builder.sdkDownload=false
-
-      - name: Verify branded package and VPN service
         run: |
-          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          case "${{ matrix.flavor }}" in
+            main) TASK=Main ;;
+            beta1) TASK=Beta1 ;;
+            beta2) TASK=Beta2 ;;
+            beta3) TASK=Beta3 ;;
+          esac
+          ./gradlew ":app:assemble${TASK}Debug" --no-daemon --stacktrace -Pandroid.builder.sdkDownload=false
+
+      - name: Verify APK identity and VPN service
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+          EXPECTED_APP_ID: ${{ matrix.app_id }}
+          EXPECTED_LABEL: ${{ matrix.label }}
+        run: |
+          APK="android/app/build/outputs/apk/$FLAVOR/debug/app-$FLAVOR-debug.apk"
           test -s "$APK"
           APP_ID="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$APK")"
-          test "$APP_ID" = "com.niubi.vpn"
-          grep -q '牛逼VPN' android/app/src/main/res/values/strings.xml
-          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$APK" | grep -q 'android.net.VpnService'
-          echo "Verified APK applicationId=$APP_ID and VPN service declaration."
+          test "$APP_ID" = "$EXPECTED_APP_ID"
+          AAPT="$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -n1)"
+          "$AAPT" dump badging "$APK" | grep -F "application-label:'$EXPECTED_LABEL'"
+          MANIFEST="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$APK")"
+          echo "$MANIFEST" | grep -q 'android.net.VpnService'
+          if [ "$FLAVOR" = main ]; then SCHEME=mqvpn; else SCHEME="mqvpn-$FLAVOR"; fi
+          echo "$MANIFEST" | grep -F "android:scheme=\"$SCHEME\""
+          echo "Verified $FLAVOR APK: $APP_ID"
 
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
-          name: mqvpn-android-chinese-arm64-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: niubi-vpn-${{ matrix.flavor }}-arm64-debug
+          path: android/app/build/outputs/apk/${{ matrix.flavor }}/debug/app-${{ matrix.flavor }}-debug.apk
           if-no-files-found: error
           retention-days: 14
