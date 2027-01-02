@@ -23,10 +23,10 @@ on:
       - 'third_party/**'
       - '.github/workflows/android-apk.yml'
 
-# Keep only the newest build for a branch; stale queued APK builds are cancelled.
+# Serialize APK builds without cancelling an in-progress verification.
 concurrency:
   group: android-apk-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
