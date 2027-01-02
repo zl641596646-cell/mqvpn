@@ -98,6 +98,16 @@ jobs:
         working-directory: android
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace -Pandroid.builder.sdkDownload=false
 
+      - name: Verify branded package and VPN service
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          APP_ID="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$APK")"
+          test "$APP_ID" = "com.niubi.vpn"
+          grep -q '牛逼VPN' android/app/src/main/res/values/strings.xml
+          "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$APK" | grep -q 'android.net.VpnService'
+          echo "Verified APK applicationId=$APP_ID and VPN service declaration."
+
       - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
