@@ -780,19 +780,29 @@ jobs:
             echo "MQVPN_KEY_PASSWORD="
           } >> "$GITHUB_ENV"
 
-      - name: Stage Android release artifacts
+      - name: Stage Android release artifact
         run: |
           SRC=android/app/build/outputs/apk/release/app-release.apk
           test -f "$SRC" || { echo "APK not found at $SRC"; ls -R android/app/build/outputs/apk/ || true; exit 1; }
           cp "$SRC" "mqvpn_${VERSION}_android.apk"
+
       - name: Verify license assets in APK
         run: |
           set -e
           expected=5
           apk=$(ls mqvpn_*_android.apk)
-          found=$(unzip -l "$apk" \
-                  | grep -cE 'assets/(LICENSE|NOTICE|third-party/(xquic|boringssl|lwip)\.txt)
+          found=$(unzip -l "$apk" | grep -cE 'assets/(LICENSE|NOTICE|third-party/(xquic|boringssl|lwip)\.txt)$' || true)
+          if [ "$found" -ne "$expected" ]; then
+            echo "::error::APK missing license assets (found $found of $expected)"
+            unzip -l "$apk" | grep -E 'assets/' || echo "  (none found)"
+            exit 1
+          fi
 
+      - name: Upload Android APK for direct distribution
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: release-android
+          path: mqvpn_*_android.apk
   # F-Droid rebuilds the tag and byte-compares it with the APK signed here, so
   # publication waits on the same two-tree comparison.
   android-repro:
