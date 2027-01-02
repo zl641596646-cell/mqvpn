@@ -115,7 +115,7 @@ class DeriveTest {
         val both = listOf(path("wifi-1"), path("cellular-2"))
         val cellOnly = listOf(path("cellular-2"), path("wifi-1", 2))
         assertEquals(
-            BannerView("Wi-Fi lost — traffic continues on Cellular.", Tone.WARN),
+            BannerView("Wi-Fi连接中断，流量已切换至移动网络。", Tone.WARN),
             failoverBanner(both, cellOnly, wifiCell, false, null),
         )
         assertEquals(
