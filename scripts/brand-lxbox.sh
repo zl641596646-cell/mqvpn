@@ -48,6 +48,9 @@ if ui.exists():
     data = json.loads(ui.read_text(encoding="utf-8"))
     def brand_values(value):
         if isinstance(value, str):
+            # Translate a complete English sentence left untranslated upstream.
+            if value == "Start timed out after %1$d s (post-start did not finish, %2$d endpoints)":
+                return "启动超时：启动后未能在 %1$d 秒内完成（%2$d 个端点）"
             return value.replace("L×Box", "牛逼VPN")
         if isinstance(value, list):
             return [brand_values(item) for item in value]
