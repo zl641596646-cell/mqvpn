@@ -46,6 +46,7 @@ android {
     productFlavors {
         create("main") {
             dimension = "distribution"
+            manifestPlaceholders["mqvpnScheme"] = "mqvpn"
             resValue("string", "app_name", "牛逼VPN")
             resValue("string", "app_link_scheme", "mqvpn")
             resValue("string", "notification_channel_id", "mqvpn_vpn")
@@ -53,6 +54,7 @@ android {
         create("beta1") {
             dimension = "distribution"
             applicationIdSuffix = ".beta1"
+            manifestPlaceholders["mqvpnScheme"] = "mqvpn-beta1"
             resValue("string", "app_name", "牛逼VPN 测试版1")
             resValue("string", "app_link_scheme", "mqvpn-beta1")
             resValue("string", "notification_channel_id", "mqvpn_vpn_beta1")
@@ -60,6 +62,7 @@ android {
         create("beta2") {
             dimension = "distribution"
             applicationIdSuffix = ".beta2"
+            manifestPlaceholders["mqvpnScheme"] = "mqvpn-beta2"
             resValue("string", "app_name", "牛逼VPN 测试版2")
             resValue("string", "app_link_scheme", "mqvpn-beta2")
             resValue("string", "notification_channel_id", "mqvpn_vpn_beta2")
@@ -67,6 +70,7 @@ android {
         create("beta3") {
             dimension = "distribution"
             applicationIdSuffix = ".beta3"
+            manifestPlaceholders["mqvpnScheme"] = "mqvpn-beta3"
             resValue("string", "app_name", "牛逼VPN 测试版3")
             resValue("string", "app_link_scheme", "mqvpn-beta3")
             resValue("string", "notification_channel_id", "mqvpn_vpn_beta3")
