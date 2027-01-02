@@ -186,7 +186,7 @@ private fun LoadErrorScreen(message: String, onRetry: () -> Unit) {
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text("Couldn't load your settings", color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
+        Text("无法读取设置", color = c.text, fontSize = 18.sp, fontWeight = FontWeight.SemiBold)
         Text(
             message, color = c.t2, fontSize = 13.sp, textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp, bottom = 20.dp),
@@ -194,6 +194,6 @@ private fun LoadErrorScreen(message: String, onRetry: () -> Unit) {
         Button(
             onRetry, shape = RoundedCornerShape(10.dp),
             colors = ButtonDefaults.buttonColors(containerColor = c.accent, contentColor = Color.White),
-        ) { Text("Try again", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
+        ) { Text("重试", fontSize = 15.sp, fontWeight = FontWeight.SemiBold) }
     }
 }
