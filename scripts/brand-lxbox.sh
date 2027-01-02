@@ -8,13 +8,15 @@ STRINGS="$APP/android/app/src/main/res/values/strings.xml"
 GRADLE="$APP/android/app/build.gradle.kts"
 ZH_STRINGS="$APP/android/app/src/main/res/values-zh/strings.xml"
 ZH_UI="$APP/assets/l10n/zh/ui.json"
+MAIN_DART="$APP/lib/main.dart"
 
-python3 - "$STRINGS" "$GRADLE" <<'PY'
+python3 - "$STRINGS" "$GRADLE" "$MAIN_DART" <<'PY'
 from pathlib import Path
 import sys
 
 strings = Path(sys.argv[1])
 gradle = Path(sys.argv[2])
+main_dart = Path(sys.argv[3])
 
 s = strings.read_text(encoding="utf-8")
 old = '<string name="app_name" translatable="false">L×Box</string>'
@@ -56,5 +58,22 @@ if ui.exists():
             entry["value"] = brand_values(entry["value"])
     ui.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-print("Brand overlay applied: 牛逼VPN / com.niubi.vpn; Chinese UI labels updated")
+# Also brand Flutter task-switcher and accessibility title.
+dart = main_dart.read_text(encoding="utf-8")
+old_title = "title: " + chr(39) + "L×Box" + chr(39) + ","
+new_title = "title: " + chr(39) + "牛逼VPN" + chr(39) + ","
+if new_title not in dart:
+    if old_title not in dart:
+        raise SystemExit("Expected Flutter MaterialApp title was not found; refusing an unsafe patch.")
+    main_dart.write_text(dart.replace(old_title, new_title, 1), encoding="utf-8")
+
+# Verify required app identity before building.
+if 'applicationId = "com.niubi.vpn"' not in gradle.read_text(encoding="utf-8"):
+    raise SystemExit("Brand overlay did not set applicationId=com.niubi.vpn")
+if "牛逼VPN" not in strings.read_text(encoding="utf-8"):
+    raise SystemExit("Brand overlay did not set the Android launcher label")
+if new_title not in main_dart.read_text(encoding="utf-8"):
+    raise SystemExit("Brand overlay did not set the Flutter application title")
+
+print("Brand overlay applied and verified: 牛逼VPN / com.niubi.vpn; Chinese UI labels updated")
 PY
