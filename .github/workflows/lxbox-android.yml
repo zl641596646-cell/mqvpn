@@ -77,11 +77,36 @@ jobs:
         working-directory: upstream/LxBox/app
         run: flutter pub get
 
+      - name: Run Android TV and D-pad regression tests
+        working-directory: upstream/LxBox/app
+        run: >-
+          flutter test
+          test/services/allow_rotation_tv_test.dart
+          test/screens/app_picker_tv_scroll_test.dart
+          test/widgets/dpad_radio_group_test.dart
+          test/widgets/dpad_text_field_exit_test.dart
+          test/widgets/dpad_traversal_test.dart
+
       - name: Build Android ARM64 debug APK
         working-directory: upstream/LxBox/app
         env:
           LXBOX_ABI_FILTER: arm64-v8a
         run: flutter build apk --debug --target-platform android-arm64
+
+      - name: Verify branded package and Android TV support
+        working-directory: upstream/LxBox/app
+        shell: bash
+        run: |
+          APK=build/app/outputs/flutter-apk/app-debug.apk
+          test -s "$APK"
+          APP_ID="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest application-id "$APK")"
+          test "$APP_ID" = "com.niubi.vpn"
+          grep -q 'LEANBACK_LAUNCHER' android/app/src/main/AndroidManifest.xml
+          test -s android/app/src/main/res/drawable-xhdpi/tv_banner.png
+          test -s android/app/src/main/res/drawable-xxxhdpi/tv_banner.png
+          grep -q '牛逼VPN' android/app/src/main/res/values/strings.xml
+          grep -q "title: '牛逼VPN'" lib/main.dart
+          echo "Verified APK applicationId=$APP_ID; TV launcher/banner and branded title are present."
 
       - name: Upload integration APK
         uses: actions/upload-artifact@v7
