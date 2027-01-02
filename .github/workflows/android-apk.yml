@@ -41,7 +41,7 @@ jobs:
         include:
           # Build one installable app at a time. Expand to beta flavors only
           # after the production identity passes the full validation gate.
-          - flavor: main
+          - flavor: production
             app_id: com.niubi.vpn
             label: 牛逼VPN
     steps:
@@ -107,7 +107,7 @@ jobs:
         working-directory: android
         run: |
           case "${{ matrix.flavor }}" in
-            main) TASK=Main ;;
+            production) TASK=Production ;;
             beta1) TASK=Beta1 ;;
             beta2) TASK=Beta2 ;;
             beta3) TASK=Beta3 ;;
@@ -128,7 +128,7 @@ jobs:
           "$AAPT" dump badging "$APK" | grep -F "application-label:'$EXPECTED_LABEL'"
           MANIFEST="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$APK")"
           echo "$MANIFEST" | grep -q 'android.net.VpnService'
-          if [ "$FLAVOR" = main ]; then SCHEME=mqvpn; else SCHEME="mqvpn-$FLAVOR"; fi
+          if [ "$FLAVOR" = production ]; then SCHEME=mqvpn; else SCHEME="mqvpn-$FLAVOR"; fi
           echo "$MANIFEST" | grep -F "android:scheme=\"$SCHEME\""
           echo "Verified $FLAVOR APK: $APP_ID"
 
