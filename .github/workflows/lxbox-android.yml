@@ -9,6 +9,7 @@ on:
       - 'upstream/LxBox'
       - '.github/workflows/lxbox-android.yml'
       - 'scripts/brand-lxbox.sh'
+      - 'scripts/verify-lxbox-apk.py'
   workflow_dispatch:
   pull_request:
     branches: [main]
@@ -17,6 +18,7 @@ on:
       - 'upstream/LxBox'
       - '.github/workflows/lxbox-android.yml'
       - 'scripts/brand-lxbox.sh'
+      - 'scripts/verify-lxbox-apk.py'
 
 permissions:
   contents: read
@@ -82,6 +84,9 @@ jobs:
         env:
           LXBOX_ABI_FILTER: arm64-v8a
         run: flutter build apk --debug --target-platform android-arm64
+
+      - name: Verify APK package, VPN service, ARM64 core and Chinese UI
+        run: python3 scripts/verify-lxbox-apk.py --apk upstream/LxBox/app/build/app/outputs/flutter-apk/app-debug.apk
 
       - name: Upload integration APK
         uses: actions/upload-artifact@v7
