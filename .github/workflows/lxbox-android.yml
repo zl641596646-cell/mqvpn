@@ -1,4 +1,4 @@
-# Triggered integration build after merge; upstream source remains pinned below.
+# 牛逼VPN Android integration build; upstream source remains pinned below.
 name: LxBox Android integration build
 
 on:
