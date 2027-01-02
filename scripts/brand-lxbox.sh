@@ -6,6 +6,8 @@ APP="$ROOT/upstream/LxBox/app"
 
 STRINGS="$APP/android/app/src/main/res/values/strings.xml"
 GRADLE="$APP/android/app/build.gradle.kts"
+ZH_STRINGS="$APP/android/app/src/main/res/values-zh/strings.xml"
+ZH_UI="$APP/assets/l10n/zh/ui.json"
 
 python3 - "$STRINGS" "$GRADLE" <<'PY'
 from pathlib import Path
@@ -30,5 +32,29 @@ if new_id not in g:
         raise SystemExit("Expected upstream applicationId was not found; refusing an unsafe patch.")
     gradle.write_text(g.replace(old_id, new_id, 1), encoding="utf-8")
 
-print("Brand overlay applied: 牛逼VPN / com.niubi.vpn")
+# Chinese native strings and translated UI values should use the product name.
+zh = Path(sys.argv[1]).parents[0] / "values-zh" / "strings.xml"
+if zh.exists():
+    text = zh.read_text(encoding="utf-8")
+    zh.write_text(text.replace("L×Box", "牛逼VPN"), encoding="utf-8")
+
+ui = Path(sys.argv[1]).parents[4] / "assets" / "l10n" / "zh" / "ui.json"
+if ui.exists():
+    import json
+    data = json.loads(ui.read_text(encoding="utf-8"))
+    def brand_values(value):
+        if isinstance(value, str):
+            return value.replace("L×Box", "牛逼VPN")
+        if isinstance(value, list):
+            return [brand_values(item) for item in value]
+        if isinstance(value, dict):
+            return {key: brand_values(item) for key, item in value.items()}
+        return value
+    # Translate values only; English source keys remain stable for lookup.
+    for entry in data.values():
+        if isinstance(entry, dict) and "value" in entry:
+            entry["value"] = brand_values(entry["value"])
+    ui.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+
+print("Brand overlay applied: 牛逼VPN / com.niubi.vpn; Chinese UI labels updated")
 PY
