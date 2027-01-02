@@ -1,6 +1,13 @@
 name: LxBox Android integration build
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.gitmodules'
+      - 'upstream/LxBox'
+      - '.github/workflows/lxbox-android.yml'
+      - 'scripts/brand-lxbox.sh'
   workflow_dispatch:
   pull_request:
     branches: [main]
