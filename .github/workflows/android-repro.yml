@@ -112,7 +112,7 @@ jobs:
             scripts/build_android.sh --abi arm64-v8a > /dev/null
           cd android
           ./gradlew --no-daemon -q --init-script ../.github/maven-central-mirror.init.gradle.kts \
-            -Pandroid.builder.sdkDownload=false :app:assembleMainRelease
+            -Pandroid.builder.sdkDownload=false :app:assembleProductionRelease
 
       - name: Build tree B in a Debian container
         # Debian with Debian's OpenJDK, as F-Droid. The SDK is read-only so a
@@ -141,7 +141,7 @@ jobs:
 
       - name: Compare APKs
         run: |
-          A="$RUNNER_TEMP/repro-a/android/app/build/outputs/apk/main/release/app-main-release-unsigned.apk"
+          A="$RUNNER_TEMP/repro-a/android/app/build/outputs/apk/production/release/app-production-release-unsigned.apk"
           B="$RUNNER_TEMP/repro-b/android/app/build/outputs/apk/main/release/app-main-release-unsigned.apk"
           sha256sum "$A" "$B"
           if ! cmp -s "$A" "$B"; then
