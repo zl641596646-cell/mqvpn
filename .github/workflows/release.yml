@@ -762,7 +762,7 @@ jobs:
         # The APK is signed inside this job's signing window; the keystore is
         # destroyed immediately afterward for direct user distribution.
         working-directory: android
-        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace -Pandroid.builder.sdkDownload=false
+        run: ./gradlew :app:assembleMainRelease --no-daemon --stacktrace -Pandroid.builder.sdkDownload=false
 
       - name: Clear signing material
         # Drop the keystore and blank its env vars so later steps (third-party
@@ -782,7 +782,7 @@ jobs:
 
       - name: Stage Android release artifact
         run: |
-          SRC=android/app/build/outputs/apk/release/app-release.apk
+          SRC=android/app/build/outputs/apk/main/release/app-main-release.apk
           test -f "$SRC" || { echo "APK not found at $SRC"; ls -R android/app/build/outputs/apk/ || true; exit 1; }
           cp "$SRC" "mqvpn_${VERSION}_android.apk"
 
