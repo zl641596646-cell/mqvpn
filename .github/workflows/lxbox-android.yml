@@ -18,6 +18,7 @@ on:
       - 'upstream/LxBox'
       - '.github/workflows/lxbox-android.yml'
       - 'scripts/brand-lxbox.sh'
+      - 'scripts/verify-lxbox-apk.py'
 
 permissions:
   contents: read
