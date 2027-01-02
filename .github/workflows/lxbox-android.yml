@@ -55,6 +55,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: ./scripts/fetch-libbox.sh
 
+      - name: Apply 牛逼VPN brand overlay
+        run: ./scripts/brand-lxbox.sh
+
       - name: Resolve Flutter dependencies
         working-directory: upstream/LxBox/app
         run: flutter pub get
