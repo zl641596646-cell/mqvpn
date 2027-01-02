@@ -107,16 +107,16 @@ g = gradle.read_text(encoding="utf-8")
 # AGP disables generated resValue resources by default in this upstream app.
 # The product flavors below define app_name and notification_channel_name,
 # so explicitly enable the feature before configuring those flavors.
-if not re.search(r'buildFeatures\\s*\\{[^}]*\\bresValues\\s*=\\s*true\\b', g, re.DOTALL):
-    build_features = re.search(r'buildFeatures\\s*\\{', g)
+if not re.search(r'buildFeatures\s*\{[^}]*\bresValues\s*=\s*true\b', g, re.DOTALL):
+    build_features = re.search(r'buildFeatures\s*\{', g)
     if build_features:
         insert_at = build_features.end()
-        g = g[:insert_at] + "\\n        resValues = true" + g[insert_at:]
+        g = g[:insert_at] + "\n        resValues = true" + g[insert_at:]
     else:
         android_marker = "android {"
         if android_marker not in g:
             raise SystemExit("Could not find Android DSL block to enable resValues")
-        g = g.replace(android_marker, android_marker + "\\n    buildFeatures {\\n        resValues = true\\n    }", 1)
+        g = g.replace(android_marker, android_marker + "\n    buildFeatures {\n        resValues = true\n    }", 1)
     gradle.write_text(g, encoding="utf-8")
 
 if 'flavorDimensions += "distribution"' not in g:
