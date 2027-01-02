@@ -6,3 +6,6 @@
 	path = third_party/lwip
 	url = https://github.com/mqvpn/heiher-lwip.git
 	branch = mqvpn-main
+[submodule "upstream/LxBox"]
+	path = upstream/LxBox
+	url = https://github.com/Leadaxe/LxBox.git
