@@ -84,6 +84,7 @@ def parse_manifest(data: bytes) -> tuple[list[str], list[tuple[str, dict[str, st
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--apk", required=True, type=Path)
+    parser.add_argument("--expected-package", default="com.niubi.vpn")
     args = parser.parse_args()
     apk = args.apk
 
@@ -104,8 +105,11 @@ def main() -> int:
 
         manifest_strings, elements = parse_manifest(archive.read("AndroidManifest.xml"))
         manifest = next(attrs for tag, attrs in elements if tag == "manifest")
-        if manifest.get("package") != "com.niubi.vpn":
-            raise SystemExit(f"Unexpected applicationId: {manifest.get('package')!r}")
+        if manifest.get("package") != args.expected_package:
+            raise SystemExit(
+                f"Unexpected applicationId: {manifest.get('package')!r}; "
+                f"expected {args.expected_package!r}"
+            )
 
         vpn_services = [
             attrs for tag, attrs in elements
@@ -141,7 +145,7 @@ def main() -> int:
             raise SystemExit("Known English sentence remains untranslated in zh/ui.json")
 
     print(f"APK smoke checks passed: {apk.name}")
-    print("Package: com.niubi.vpn")
+    print(f"Package: {args.expected_package}")
     print("VPN service: declared with BIND_VPN_SERVICE")
     print("Native core: arm64-v8a/libbox.so")
     print(f"Chinese UI text coverage: {ratio:.1%}")
