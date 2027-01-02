@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,10 +36,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -78,6 +83,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val c = LocalMqColors.current
+    var connectFocused by remember { mutableStateOf(false) }
     val state by vm.vpnState.collectAsStateWithLifecycle()
     val stats by vm.stats.collectAsStateWithLifecycle()
     val paths by vm.paths.collectAsStateWithLifecycle()
@@ -149,6 +155,9 @@ fun HomeScreen(
             Box(
                 Modifier.size(148.dp).shadow(14.dp, CircleShape, ambientColor = btnColor, spotColor = btnColor)
                     .clip(CircleShape).background(btnColor)
+                    // Make D-pad focus unmistakable on TVs; touch users retain the normal ripple.
+                    .border(if (connectFocused) 4.dp else 0.dp, c.text, CircleShape)
+                    .onFocusChanged { connectFocused = it.isFocused }
                     .alpha(if (!isOn && !canConnect) 0.5f else 1f)
                     .clickable(enabled = !isConnecting && (state is MqvpnState.Connected || state is MqvpnState.Reconnecting || canConnect)) {
                         when (state) {
