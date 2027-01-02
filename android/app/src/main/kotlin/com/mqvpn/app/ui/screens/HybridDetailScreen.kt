@@ -29,7 +29,13 @@ fun HybridDetailScreen(settingsVm: SettingsViewModel, onBack: () -> Unit) {
             label = "TCP 模式",
             options = MqvpnConfig.HybridTcpMode.entries,
             selected = d.hybridTcpModeEnum(),
-            displayName = { it.name.lowercase().replaceFirstChar(Char::uppercase) },
+            displayName = { mode ->
+                when (mode) {
+                    MqvpnConfig.HybridTcpMode.AUTO -> "自动"
+                    MqvpnConfig.HybridTcpMode.STREAM -> "流媒体优先"
+                    MqvpnConfig.HybridTcpMode.RAW -> "原始 TCP"
+                }
+            },
             onSelect = { m -> settingsVm.update { it.copy(hybridTcpMode = m.name) } },
             enabled = editable,
         )
