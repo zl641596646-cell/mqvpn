@@ -7,7 +7,6 @@ on:
     paths:
       - '.gitmodules'
       - 'upstream/LxBox'
-      - '.github/workflows/lxbox-android.yml'
 
 permissions:
   contents: read
