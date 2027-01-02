@@ -39,18 +39,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Build one installable app at a time. Expand to beta flavors only
+          # after the production identity passes the full validation gate.
           - flavor: main
             app_id: com.niubi.vpn
             label: 牛逼VPN
-          - flavor: beta1
-            app_id: com.niubi.vpn.beta1
-            label: 牛逼VPN 测试版1
-          - flavor: beta2
-            app_id: com.niubi.vpn.beta2
-            label: 牛逼VPN 测试版2
-          - flavor: beta3
-            app_id: com.niubi.vpn.beta3
-            label: 牛逼VPN 测试版3
     steps:
       - uses: actions/checkout@v7
         with:
