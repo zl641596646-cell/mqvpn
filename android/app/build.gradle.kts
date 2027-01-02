@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "org.mqvpn.app"
+        applicationId = "com.niubi.vpn"
         minSdk = 26
         targetSdk = 36
         versionCode = 53
