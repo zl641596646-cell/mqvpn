@@ -33,7 +33,7 @@ if new_id not in g:
     gradle.write_text(g.replace(old_id, new_id, 1), encoding="utf-8")
 
 # Chinese native strings and translated UI values should use the product name.
-zh = Path(sys.argv[1]).parents[0] / "values-zh" / "strings.xml"
+zh = Path(sys.argv[1]).parents[1] / "values-zh" / "strings.xml"
 if zh.exists():
     text = zh.read_text(encoding="utf-8")
     zh.write_text(text.replace("L×Box", "牛逼VPN"), encoding="utf-8")
