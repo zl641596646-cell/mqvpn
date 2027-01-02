@@ -7,6 +7,20 @@ on:
     paths:
       - 'android/**'
       - 'scripts/build_android.sh'
+      - 'CMakeLists.txt'
+      - 'src/**'
+      - 'include/**'
+      - 'third_party/**'
+      - '.github/workflows/android-apk.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'scripts/build_android.sh'
+      - 'CMakeLists.txt'
+      - 'src/**'
+      - 'include/**'
+      - 'third_party/**'
       - '.github/workflows/android-apk.yml'
 
 # Keep only the newest build for a branch; stale queued APK builds are cancelled.
