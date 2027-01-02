@@ -56,10 +56,10 @@ import com.mqvpn.app.ui.screens.StatsScreen
 import com.mqvpn.app.ui.theme.LocalMqColors
 
 enum class Tab(val label: String, val icon: ImageVector) {
-    HOME("Home", Icons.Filled.Home),
-    PATHS("Paths", Icons.Filled.Menu),
-    STATS("Stats", Icons.Filled.BarChart),
-    SETTINGS("Settings", Icons.Filled.Settings),
+    HOME("首页", Icons.Filled.Home),
+    PATHS("网络", Icons.Filled.Menu),
+    STATS("统计", Icons.Filled.BarChart),
+    SETTINGS("设置", Icons.Filled.Settings),
 }
 
 fun startDestination(settings: DemoSettings): String =
