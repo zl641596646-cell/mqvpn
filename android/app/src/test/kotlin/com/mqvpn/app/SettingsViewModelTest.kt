@@ -578,7 +578,7 @@ class SettingsViewModelTest {
         advanceUntilIdle()
 
         val prompt = viewModel.linkPrompt.value as LinkPrompt.Confirm
-        assertTrue(prompt.error!!.startsWith( "请先在设置中修正："))
+        assertTrue(prompt.error!!.startsWith("请先在设置中修正："))
         assertTrue(prompt.error.contains("端口"))
         assertEquals(before, viewModel.draft.value)
         coVerify(exactly = 0) { mockRepository.save(any()) }
