@@ -37,7 +37,7 @@ jobs:
         include:
           # Validate only the production app first; beta builds stay disabled
           # until the main package passes the full validation gate.
-          - flavor: main
+          - flavor: production
             app_id: com.niubi.vpn
             label: 牛逼VPN
     steps:
@@ -126,7 +126,7 @@ jobs:
           "$AAPT" dump badging "$APK" | grep -F "application-label:'$EXPECTED_LABEL'"
           MANIFEST="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$APK")"
           echo "$MANIFEST" | grep -q 'LEANBACK_LAUNCHER'
-          if [ "$FLAVOR" = main ]; then SCHEME=lxbox; else SCHEME="lxbox-$FLAVOR"; fi
+          if [ "$FLAVOR" = production ]; then SCHEME=lxbox; else SCHEME="lxbox-$FLAVOR"; fi
           echo "$MANIFEST" | grep -F "android:scheme=\"$SCHEME\""
           test -s android/app/src/main/res/drawable-xhdpi/tv_banner.png
           test -s android/app/src/main/res/drawable-xxxhdpi/tv_banner.png
