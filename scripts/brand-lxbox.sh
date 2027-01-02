@@ -9,6 +9,8 @@ GRADLE="$APP/android/app/build.gradle.kts"
 ZH_STRINGS="$APP/android/app/src/main/res/values-zh/strings.xml"
 ZH_UI="$APP/assets/l10n/zh/ui.json"
 MAIN_DART="$APP/lib/main.dart"
+HOME_SCREEN="$APP/lib/screens/home_screen.dart"
+NODE_LIST="$APP/lib/screens/home/widgets/node_list.dart"
 
 python3 - "$STRINGS" "$GRADLE" "$MAIN_DART" <<'PY'
 from pathlib import Path
@@ -74,6 +76,15 @@ if "牛逼VPN" not in strings.read_text(encoding="utf-8"):
     raise SystemExit("Brand overlay did not set the Android launcher label")
 if new_title not in main_dart.read_text(encoding="utf-8"):
     raise SystemExit("Brand overlay did not set the Flutter application title")
+
+# Guard the upstream responsive layouts used on phones, tablets and TVs.
+home = Path(sys.argv[3]).parents[0] / "screens" / "home_screen.dart"
+nodes = Path(sys.argv[3]).parents[0] / "screens" / "home" / "widgets" / "node_list.dart"
+if "LayoutBuilder" not in home.read_text(encoding="utf-8"):
+    raise SystemExit("Responsive home layout (LayoutBuilder) is missing")
+node_source = nodes.read_text(encoding="utf-8")
+if "kNodeListTwoColumnsMinWidth = 600" not in node_source or "LayoutBuilder" not in node_source:
+    raise SystemExit("Responsive node layout breakpoint (600dp) is missing")
 
 print("Brand overlay applied and verified: 牛逼VPN / com.niubi.vpn; Chinese UI labels updated")
 PY
