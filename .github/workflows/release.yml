@@ -758,10 +758,9 @@ jobs:
       - name: Stage license assets for APK
         run: scripts/stage_apk_license_assets.sh
 
-      - name: Build signed release APK and App Bundle
-        # One invocation so both outputs are signed inside this job's signing
-        # window (the keystore is destroyed in the next step). The .aab is the
-        # Play Store upload artifact and carries the same license assets.
+      - name: Build signed release APK
+        # The APK is signed inside this job's signing window; the keystore is
+        # destroyed immediately afterward for direct user distribution.
         working-directory: android
         run: ./gradlew :app:assembleRelease --no-daemon --stacktrace -Pandroid.builder.sdkDownload=false
 
@@ -1574,70 +1573,6 @@ jobs:
             scripts/install.sh \
             LICENSE \
             NOTICE
-
-  publish-play:
-    # Uploads the signed bundle to Play's internal track after publish-release
-    # (its gate covers the APK from the same Gradle run). Promotion is manual.
-    # Stable tags only: Play accepts a versionCode once and a -betaN tag shares
-    # it; for the same reason a rerun or a hand upload makes this job fail.
-    if: >-
-      startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
-      && github.repository == 'mqvpn/mqvpn'
-    needs: [publish-release]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    permissions:
-      contents: read
-      id-token: write
-    # No Google key is stored. Google Cloud trades this job's OIDC token for a
-    # token of the service account that the Play Console knows, and its
-    # provider admits only this repository's `release` environment, which in
-    # turn admits only v* tags.
-    environment: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-
-      - name: Download the bundle
-        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8
-        with:
-          name: release-android
-          path: artifacts
-
-      - name: Stage the release notes
-        # "What's new" on Play takes 500 characters. A longer changelog, or
-        # none, uploads the bundle without notes: write them in the Play
-        # Console when promoting the release.
-        run: |
-          set -euo pipefail
-          code=$(sed -n 's/^ *versionCode = \([0-9][0-9]*\).*/\1/p' android/app/build.gradle.kts)
-          notes="fastlane/metadata/android/en-US/changelogs/$code.txt"
-          mkdir whatsnew
-          if [ -f "$notes" ] && [ "$(wc -m < "$notes")" -le 500 ]; then
-            cp "$notes" whatsnew/whatsnew-en-US
-          else
-            echo "::warning::$notes is missing or over 500 characters; uploading without release notes"
-          fi
-
-      - name: Authenticate to Google Cloud
-        id: auth
-        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
-        with:
-          workload_identity_provider: ${{ vars.PLAY_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
-
-      - name: Upload to the internal testing track
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
-        with:
-          serviceAccountJson: ${{ steps.auth.outputs.credentials_file_path }}
-          packageName: org.mqvpn.app
-          releaseFiles: artifacts/mqvpn_*_android.aab
-          # The action's default track is production. Keep the service
-          # account limited to testing tracks in the Play Console.
-          tracks: internal
-          status: completed
-          whatsNewDirectory: whatsnew
 
   build-ios-libs:
     # BoringSSL, xquic and libmqvpn for iphoneos/arm64. It runs third-party
