@@ -108,7 +108,7 @@ if 'flavorDimensions += "distribution"' not in g:
     flavor_marker = '    // ABI filter (build-size optimization). Flutter gradle plugin'
     flavor_block = """    flavorDimensions += "distribution"
     productFlavors {
-        create("main") {
+        create("production") {
             dimension = "distribution"
             manifestPlaceholders["appLinkScheme"] = "lxbox"
             resValue("string", "app_name", "牛逼VPN")
