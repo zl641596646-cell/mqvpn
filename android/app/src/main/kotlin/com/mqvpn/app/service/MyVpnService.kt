@@ -36,7 +36,7 @@ class MyVpnService : MqvpnVpnService() {
 
         startForeground(
             NOTIFICATION_ID,
-            buildNotification("Connecting..."),
+            buildNotification(getString(R.string.notification_connecting)),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
         )
 
@@ -69,9 +69,9 @@ class MyVpnService : MqvpnVpnService() {
     override fun onVpnStateChanged(newState: MqvpnState) {
         when (newState) {
             is MqvpnState.Connected ->
-                updateNotification("Connected: ${newState.tunnelInfo.assignedIp}")
+                updateNotification(getString(R.string.notification_connected, newState.tunnelInfo.assignedIp))
             is MqvpnState.Reconnecting ->
-                updateNotification("Reconnecting...")
+                updateNotification(getString(R.string.notification_reconnecting))
             // Both terminal states remove the notification (the app UI shows
             // the error). cancel() too: a notification re-posted via notify()
             // can survive stopForeground (seen on Android 16).
@@ -95,7 +95,7 @@ class MyVpnService : MqvpnVpnService() {
     }
 
     override fun onReconnectScheduled(delaySec: Int) {
-        updateNotification("Reconnecting in ${delaySec}s...")
+        updateNotification(getString(R.string.notification_reconnect_scheduled, delaySec))
     }
 
     // --- Notifications ---
