@@ -14,6 +14,7 @@ NODE_LIST="$APP/lib/screens/home/widgets/node_list.dart"
 
 python3 - "$STRINGS" "$GRADLE" "$MAIN_DART" <<'PY'
 from pathlib import Path
+import re
 import sys
 
 strings = Path(sys.argv[1])
@@ -26,7 +27,22 @@ new = '<string name="app_name" translatable="false">牛逼VPN</string>'
 if new not in s:
     if old not in s:
         raise SystemExit("Expected upstream app_name was not found; refusing an unsafe patch.")
-    strings.write_text(s.replace(old, new, 1), encoding="utf-8")
+    s = s.replace(old, new, 1)
+
+# app_name and notification_channel_name are generated per flavor below.
+# Keeping the upstream XML definitions as well creates duplicate resources
+# during Android resource merging, so remove exactly one source entry each.
+for resource_name in ("app_name", "notification_channel_name"):
+    pattern = re.compile(
+        rf'^\\s*<string name="{resource_name}"(?:\\s+[^>]*)?>.*?</string>\\s*\\n',
+        re.MULTILINE,
+    )
+    s, count = pattern.subn("", s)
+    if count != 1:
+        raise SystemExit(
+            f"Expected exactly one upstream {resource_name} resource, found {count}; refusing an unsafe patch."
+        )
+strings.write_text(s, encoding="utf-8")
 
 g = gradle.read_text(encoding="utf-8")
 old_id = 'applicationId = "com.leadaxe.lxbox"'
