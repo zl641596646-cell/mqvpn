@@ -102,7 +102,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // Shrink Kotlin/Compose/Hilt bytecode and unused Android resources
+            // only for release builds. Debug builds remain easy to inspect.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             if (haveSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
