@@ -38,6 +38,15 @@ internal fun eventText(kind: LogEvent.Kind): String = when (kind) {
     is LogEvent.Kind.Reconnecting -> "${kind.delaySec} 秒后重新连接"
 }
 
+private fun coreStateLabel(state: String): String = when (state) {
+    "Disconnected" -> "未连接"
+    "Connecting" -> "连接中"
+    "Connected" -> "已连接"
+    "Reconnecting" -> "重新连接中"
+    "Error" -> "连接错误"
+    else -> state
+}
+
 /**
  * Diffs consecutive [MqvpnState]/[PathInfo] snapshots into the events the
  * dashboard shows and keeps a newest-first ring buffer of [capacity].
